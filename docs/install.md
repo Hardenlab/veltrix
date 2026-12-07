@@ -41,9 +41,7 @@ internet ([security.md](security.md)).
 Where it has been run:
 
 - in use on Proxmox VE 9 (x86-64);
-- setup.sh from scratch on Ubuntu 24.04 x86-64, by the CI at every change;
-- on ARM: the app's images are built and smoke-tested on ARM machines; setup.sh from scratch on Ubuntu 24.04 ARM
-  joins the CI once the repository is public.
+- setup.sh from scratch on Ubuntu 24.04, x86-64 and ARM 64-bit, by the CI at every change.
 
 Other distributions with systemd and a recent Python should work. Fedora and RHEL with SELinux enforcing are not
 tested yet: the mounts carry the SELinux label (`:z`), but tell us how it goes.

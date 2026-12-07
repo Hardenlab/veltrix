@@ -1,7 +1,7 @@
 # Every push and pull request, and once a week (new advisories can fail an unchanged tree):
 #   checks  scripts/check.sh: pip-audit, bandit, ruff, collector tests, npm audit, gitleaks (whole history)
 #   image   the image build with every security gate of the Dockerfile, then the app's tests inside that image
-#   install setup.sh from scratch on a plain Ubuntu machine (x86-64, and ARM once public), as a user would run it
+#   install setup.sh from scratch on a plain Ubuntu machine, x86-64 and ARM, as a user would run it
 # The image is not published. Actions are pinned by commit.
 name: CI
 
