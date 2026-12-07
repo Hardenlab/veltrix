@@ -7,7 +7,7 @@ requires-python = "==3.14.*"
 # Direct dependencies only (what the code imports), with `~=`: patch releases of the same series are accepted.
 # Exact versions and hashes of everything, indirect dependencies included, live in uv.lock.
 dependencies = [
-    "apprise>=1.13.1,<2.4.0",
+    "apprise~=2.3.0",
     "celery[redis]~=5.7.0",
     "crispy-bootstrap5~=2026.9",
     "cryptography~=51.0.1",
