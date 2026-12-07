@@ -1,0 +1,10 @@
+{% extends "list_page.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+<div class="page-actions">
+    <a href="{% url 'veltrix:decision-csv' %}" class="btn btn-outline-secondary">CSV</a>
+    <a href="{% url 'veltrix:decision-csv' %}?all=1" class="btn btn-outline-secondary">{% translate "CSV with the revoked ones" %}</a>
+    <a href="{% url 'veltrix:decision-create' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary">{% translate "New decision" %}</a>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "list_page.html" %}
+{% load i18n %}
+
+{% block page_actions %}
+<div class="page-actions">
+    <a href="{% url 'veltrix:scan-run' %}" class="btn btn-primary">{% translate "Run a check now" %}</a>
+</div>
+{% endblock %}

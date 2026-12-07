@@ -1,0 +1,13 @@
+{% load i18n %}{% load email_styles %}{% site_config as config %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}"><body style="margin:0;padding:0;background:#f3f4f6">
+{# Test message of the notification targets: same look as the other emails. #}
+<div style="max-width:680px;margin:0 auto;background:#ffffff;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;font-size:14px">
+<div style="background:#111827;color:#f9fafb;padding:14px 18px">
+  <div style="font-size:12px;color:#9ca3af">{{ config.title }} · {% translate "notifications" %}</div>
+  <div style="font-size:18px;font-weight:700">{% translate "Test" %}</div>
+</div>
+<div style="padding:16px 18px 18px">
+<p>{% blocktranslate %}Test notification sent by {{ user }}. If you read it, this target works.{% endblocktranslate %}</p>
+<p style="margin-top:24px;color:#6b7280;font-size:11px;line-height:1.5">{{ config.title }}</p>
+</div></div>
+</body></html>

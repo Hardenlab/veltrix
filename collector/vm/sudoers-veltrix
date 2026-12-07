@@ -1,0 +1,2 @@
+Defaults!/usr/local/sbin/veltrix-export env_keep += "SSH_ORIGINAL_COMMAND"
+veltrix ALL=(root) NOPASSWD: /usr/local/sbin/veltrix-export

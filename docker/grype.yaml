@@ -1,0 +1,11 @@
+# Grype configuration for the `scan` stage of the Dockerfile. Every exception is tied to the exact version of the
+# package, with its reason as a comment: when the version changes the exception stops applying by itself, and if
+# the problem is still there the build stops again.
+ignore:
+  # Regression in hashlib's FIPS algorithm check: affects only Python 3.14.10 and only with OpenSSL in FIPS mode,
+  # which this app doesn't use. Fixed in 3.14.11, not yet in the official python:3.14-slim-trixie image on
+  # 2026-12-03 (same assessment as in visurify's docker/grype.yaml).
+  - vulnerability: CVE-2026-119170
+    package:
+      name: python
+      version: 3.14.10

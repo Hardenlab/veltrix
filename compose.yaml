@@ -1,0 +1,146 @@
+# Veltrix web app: production definition. Development adds compose.dev.yaml.
+# Every service: explicit versions pinned by digest, memory limits (mem_limit = memswap_limit), health checks,
+# restart unless-stopped, secrets in .env (600), data in volumes.
+name: veltrix
+
+# web builds the image; worker and beat run the same image (never pulled: it only exists locally).
+x-app: &app
+  image: veltrix:${APP_VERSION:-local}
+  pull_policy: never
+  env_file: .env
+  restart: unless-stopped
+  # Non-root (uid 1001) and nothing more: no capabilities, no privilege gain through setuid binaries.
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    # Hardened image (github.com/Hardenlab/hardened-images): official + apk upgrade, without gosu, uid 70.
+    image: ghcr.io/hardenlab/postgres:19.0-20261207@sha256:ecf7f1b036046214afab3fb6371a2e912886f70650ce603667f9e565af575208
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # From PostgreSQL 18 the image's default PGDATA depends on the major version: fixed here, so an upgrade
+      # never starts on an empty directory.
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 256m
+    memswap_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    # Hardened image (github.com/Hardenlab/hardened-images): official + apk upgrade, uid 999.
+    image: ghcr.io/hardenlab/redis:8.12-20261207@sha256:b2bc7578412cfd508a6f812a54b99eeadd38d63cfda6fba0afa328338a61ba1d
+    restart: unless-stopped
+    # Broker and results only: nothing worth persisting.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    mem_limit: 64m
+    memswap_limit: 64m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  web:
+    <<: *app
+    build:
+      context: .
+      args:
+        APT_REFRESH: ${APT_REFRESH:-}
+    command: ["web"]
+    volumes:
+      - staticfiles:/app/staticfiles
+      # The configuration pages list the guests and containers of the inventory, read-only.
+      # z: labelled for SELinux where it is enforcing (Fedora, RHEL); ignored elsewhere.
+      - ${INVENTORY_HOST_DIR:-/var/lib/veltrix/inventory}:/inventory:ro,z
+    mem_limit: 384m
+    memswap_limit: 384m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: ["celery-worker"]
+    volumes:
+      # The collector's inventory and SBOMs (docs/inventory-format.md), read-only.
+      - ${INVENTORY_HOST_DIR:-/var/lib/veltrix/inventory}:/inventory:ro,z
+      - grype:/data/grype
+      # The host's request socket (only the worker can ask the host for anything, and only what it allows).
+      - ${REQUESTS_HOST_DIR:-/run/veltrix-requests}:/run/veltrix-requests:z
+    # Grype loads its vulnerability database (~3.5 GB on disk) during the nightly check.
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 10 >/dev/null"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  beat:
+    <<: *app
+    command: ["celery-beat"]
+    mem_limit: 128m
+    memswap_limit: 128m
+    healthcheck:
+      # The newest of the schedule files: with Python 3.14 shelve is SQLite in WAL mode, beat's writes go to
+      # celerybeat-schedule-wal and the main file keeps its start time.
+      test: ["CMD", "python", "-c", "import glob,os,sys,time; sys.exit(time.time()-max(map(os.path.getmtime,glob.glob('/tmp/celerybeat-schedule*')),default=0)>600)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  caddy:
+    # Hardened image (github.com/Hardenlab/hardened-images): compiled from source, uid 1000; it may bind 80 and 443
+    # thanks to the sysctl below (only inside this container's network namespace).
+    image: ghcr.io/hardenlab/caddy:2.11.9-20261207@sha256:5716918f82aedcbbb111031f03cfc97ff580b5fb327ec40c7003887093d00c85
+    restart: unless-stopped
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 80
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+      TLS_DEFAULT_SNI: ${TLS_DEFAULT_SNI:-localhost}
+    # Caddy listens on the port of SITE_ADDRESS (HTTPS_PORT must be the same): links in notifications keep it.
+    ports:
+      - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - staticfiles:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 64m
+    memswap_limit: 64m
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  pgdata:
+  # Grype's database (~3.5 GB) and last results.
+  grype:
+  staticfiles:
+  caddy_data:
+  caddy_config:

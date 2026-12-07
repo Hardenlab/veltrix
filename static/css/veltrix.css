@@ -1,0 +1,184 @@
+/* Styles specific to this project, layered on top of adminator.css (the shared theme).
+ *
+ * MARK index: Second factor, Stats, Detail pages, Email archive, Hints
+ */
+
+/* MARK: Second factor */
+
+.otp-qr {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 0 auto 16px;
+    max-width: 220px;
+}
+
+.otp-qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.otp-secret {
+    font-family: "JetBrains Mono", monospace;
+    word-break: break-all;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* MARK: Stats */
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.stat {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--t-base);
+    text-decoration: none;
+}
+
+.stat:hover { border-color: var(--primary); color: var(--t-base); }
+.stat.is-alert { border-color: var(--danger); }
+.stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.1; }
+.stat-label { font-size: 12px; color: var(--t-muted); }
+
+/* MARK: Detail pages */
+
+.kv th { width: 32%; color: var(--t-muted); font-weight: 500; }
+.text-pre { white-space: pre-line; }
+.path-list { margin: 0; padding-left: 16px; font-size: 12px; }
+
+/* MARK: Email archive */
+
+.email-frame {
+    width: 100%;
+    height: 75vh;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.email-text {
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    max-height: 75vh;
+    overflow: auto;
+    margin: 0;
+}
+
+/* MARK: Hints (how to fix it, what it means) */
+
+details.hint {
+    margin-top: 6px;
+    border-left: 3px solid var(--primary);
+    background: var(--primary-soft);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--t-base);
+}
+
+details.hint.hint-info { border-left-color: var(--t-light); background: var(--bg-muted); }
+details.hint > summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+details.hint.hint-info > summary { color: var(--t-muted); }
+details.hint .hint-title { font-weight: 400; color: var(--t-muted); }
+.hint-body { margin-top: 6px; }
+.hint-body p { margin-bottom: 6px; }
+.hint-body ol { padding-left: 20px; margin-bottom: 6px; }
+.hint-label { margin-bottom: 4px; color: var(--t-muted); }
+
+.code-block { position: relative; margin: 4px 0 8px; }
+
+.code-block pre {
+    margin: 0;
+    padding: 8px 72px 8px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.code-copy { position: absolute; top: 4px; right: 4px; padding: 1px 8px; font-size: 11px; }
+
+/* MARK: Logo
+   The corgi in two versions: with its cream rim for dark backgrounds, with a thin dark outline for light ones. */
+.d-sidebar .brand-logo { width: 40px; height: 40px; background: none; box-shadow: none; border-radius: 0; }
+.d-sidebar .brand-logo img { width: 40px; height: 40px; object-fit: contain; }
+.logo-on-light { display: none; }
+[data-bs-theme="light"] .logo-on-dark { display: none; }
+[data-bs-theme="light"] .logo-on-light { display: inline; }
+.auth-mascot { display: block; width: 168px; height: auto; margin-bottom: 24px; filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.25)); }
+
+/* MARK: Theme
+   The mascot's colors: corgi orange, the red of its cap and cape, cream, and the charcoal behind it. They override
+   the neutral tokens of adminator.css (same selectors, loaded after). Contrast checked against WCAG AA: white on
+   the light orange buttons 4.9:1, dark text on the dark theme's orange buttons 6.9:1. */
+:root[data-bs-theme="light"] {
+  --bg-body: #F7F2E9;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: #FFFDF8;
+  --bg-hover: #FBF5EA;
+  --bg-muted: #F3ECDF;
+  --t-base: #2A2522;
+  --t-muted: #6F645A;
+  --t-light: #A2968A;
+  --border: #E8DECE;
+  --border-soft: #F0E8DB;
+  --primary: #B8520F;
+  --primary-dark: #97420B;
+  --primary-soft: #FCEEDF;
+  --primary-ring: rgba(184, 82, 15, 0.22);
+  --purple: #B3362B;   --purple-soft: #FBE9E6;
+  --orange: #D9731A;   --orange-soft: #FDF1E4;
+  --t-base-rgb: 42, 37, 34;
+  --bg-body-rgb: 247, 242, 233;
+  --t-muted-rgb: 111, 100, 90;
+  --primary-rgb: 184, 82, 15;
+  --primary-dark-rgb: 151, 66, 11;
+  --overlay: rgba(247, 242, 233, 0.72);
+}
+:root[data-bs-theme="dark"] {
+  --bg-body: #1A1D1F;
+  --bg-card: #23272A;
+  --bg-sidebar: #23272A;
+  --bg-hover: #2D3235;
+  --bg-muted: #2A2E31;
+  --t-base: #F3EFDC;
+  --t-muted: #B8AE9C;
+  --t-light: #887E70;
+  --border: #363B3F;
+  --border-soft: #2A2E31;
+  --primary: #F0973F;
+  --primary-dark: #E07F24;
+  --primary-soft: #3A2716;
+  --primary-ring: rgba(240, 151, 63, 0.28);
+  --purple: #E0604F;   --purple-soft: #3A1E1A;
+  --orange: #F0973F;   --orange-soft: #3A2716;
+  --t-base-rgb: 243, 239, 220;
+  --bg-body-rgb: 26, 29, 31;
+  --t-muted-rgb: 184, 174, 156;
+  --primary-rgb: 240, 151, 63;
+  --primary-dark-rgb: 224, 127, 36;
+  --overlay: rgba(26, 29, 31, 0.72);
+}
+/* On the dark theme's light orange, dark text reads better than white. */
+:root[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #1F2326;
+  --bs-btn-hover-color: #1F2326;
+  --bs-btn-active-color: #1F2326;
+  --bs-btn-disabled-color: #1F2326;
+}
+/* The login panel: a muted orange to the cap's red, on the page's charcoal (the login is always dark). */
+.auth-aside { background: linear-gradient(135deg, #A9663B, #7E3A2F); }
+:root[data-bs-theme="dark"] .pagination { --bs-pagination-active-color: #1F2326; }

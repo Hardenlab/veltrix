@@ -1,0 +1,29 @@
+{% load i18n %}{% with p=form.prefix_rows.0|default:"veltrix" %}
+<p class="small mb-2">{% blocktranslate trimmed %}
+If you build your own images, labels on them tell Veltrix what it can't see by itself. Veltrix reads them under
+these prefixes:
+{% endblocktranslate %}</p>
+{% for row in form.prefix_rows %}
+<div class="input-group input-group-sm mb-2 prefix-row">
+    <label class="visually-hidden" for="prefix-{{ forloop.counter0 }}">{% translate "Prefix" %}</label>
+    <input type="text" class="form-control mono" name="label_prefixes" id="prefix-{{ forloop.counter0 }}" value="{{ row }}" placeholder="org.example">
+    {% if can_edit %}<button type="submit" class="btn btn-outline-secondary" name="remove" value="{{ forloop.counter0 }}" hx-post="{% url 'veltrix:config-block' 'labels' %}" hx-target="#block-labels" hx-swap="outerHTML">{% translate "Remove" %}</button>{% endif %}
+</div>
+{% endfor %}
+{% for e in form.label_prefixes.errors %}<div class="small text-danger mb-2">{{ e }}</div>{% endfor %}
+{% if can_edit %}<button type="submit" class="btn btn-sm btn-outline-primary mb-3" name="add" value="1" hx-post="{% url 'veltrix:config-block' 'labels' %}" hx-target="#block-labels" hx-swap="outerHTML">+ {% translate "Add a prefix" %}</button>{% endif %}
+{% if card.editing %}<div class="small text-warning mb-2">{% translate "Not saved yet." %}</div>{% endif %}
+<p class="small mb-1 fw-semibold">{% translate "The labels Veltrix reads (with the first prefix):" %}</p>
+<dl class="small mb-3">
+    <dt class="mono fw-normal text-break border-top pt-2">{{ p }}.ignore</dt>
+    <dd class="text-muted mb-2">{% translate "A throw-away container (a build, a one-off job): never monitored nor checked." %}</dd>
+    <dt class="mono fw-normal text-break border-top pt-2">{{ p }}.exception.healthcheck=<span class="text-muted">{% translate "reason" %}</span></dt>
+    <dd class="text-muted mb-2">{% translate "The container is exempt from that rule; the value is the reason. Rules:" %} <span class="mono">{{ form.rule_keys|join:", " }}</span></dd>
+    <dt class="mono fw-normal text-break border-top pt-2">{{ p }}.sbom.distro=debian:12</dt>
+    <dd class="text-muted mb-2">{% translate "The real distribution, when the image's /etc/os-release names the wrong one." %}</dd>
+    <dt class="mono fw-normal text-break border-top pt-2">{{ p }}.sbom.add=ffmpeg 9.1, node 22.11.0</dt>
+    <dd class="text-muted mb-2">{% translate "Software built from source or copied in, which the analysis can't see: added to the list of components." %}</dd>
+    <dt class="mono fw-normal text-break border-top pt-2">org.opencontainers.image.base.name</dt>
+    <dd class="text-muted mb-2">{% translate "Standard label, always read: the official image yours is built on, whose new versions to follow." %}</dd>
+</dl>
+{% endwith %}

@@ -1,0 +1,12 @@
+{% load i18n %}{% load veltrix_ui %}<div class="border rounded p-2 mb-2 small d-flex flex-wrap gap-2 align-items-start">
+    <div class="flex-grow-1">
+        <div>{% if e.ignore %}<span class="badge text-bg-secondary">{% translate "ignored altogether" %}</span>{% else %}<span class="text-muted">{% translate "Not checked:" %}</span> {% for k in e.rules %}<span class="badge border text-body-secondary">{{ k|rule_title }}</span> {% endfor %}{% endif %}
+            {% if e|expired %}<span class="badge text-bg-warning">{% translate "expired" %}</span>{% endif %}</div>
+        <div class="mt-1">{{ e.reason }}</div>
+        <div class="text-muted mt-1">
+            {% with date=e.created_at|date:"SHORT_DATE_FORMAT" %}{% if e.created_by %}{% blocktranslate with user=e.created_by %}Added by {{ user }} on {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate %}Added on {{ date }}{% endblocktranslate %}{% endif %}{% endwith %}
+            · {% if e.expires_on %}{% blocktranslate with date=e.expires_on|date:"SHORT_DATE_FORMAT" %}until {{ date }}{% endblocktranslate %}{% else %}{% translate "no end date" %}{% endif %}
+        </div>
+    </div>
+    {% if can_edit %}<form method="post" action="{{ card_url }}" hx-post="{{ card_url }}" hx-target="#guest-{{ card.guest.id }}" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="action" value="revoke"><input type="hidden" name="pk" value="{{ e.pk }}"><input type="hidden" name="filter" value="{{ filter }}"><button class="btn btn-sm btn-outline-danger">{% translate "Remove" %}</button></form>{% endif %}
+</div>

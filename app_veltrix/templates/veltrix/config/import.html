@@ -1,0 +1,10 @@
+{% extends "form_page.html" %}
+{% load i18n %}
+
+{% block form_attrs %} enctype="multipart/form-data"{% endblock %}
+
+{% block before_form %}
+<p>{% translate "The configuration becomes that of the file: general settings and rules as written; the declarations and exceptions the file doesn't contain are revoked (they stay in the history), the new ones added. All or nothing: a file with an error changes nothing. The notification targets are not part of the file (they contain passwords and tokens)." %}</p>
+{% endblock %}
+
+{% block submit_label %}{% translate "Import" %}{% endblock %}

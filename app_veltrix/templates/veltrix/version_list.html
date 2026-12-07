@@ -1,0 +1,30 @@
+{% extends "list_page.html" %}
+{% load i18n %}
+
+{% block page_sub %}
+<p class="page-sub">
+{% if last_check %}
+    {% translate "Last registry check:" %} {{ last_check.started_at|date:"SHORT_DATETIME_FORMAT" }} · {% blocktranslate count n=last_check.images %}{{ n }} image{% plural %}{{ n }} images{% endblocktranslate %}{% if last_check.baseline %} · {% translate "starting point (no notification)" %}{% endif %}
+{% else %}
+    {% translate "No registry check run yet." %}
+{% endif %}
+</p>
+{% endblock %}
+
+{% block page_actions %}
+<div class="page-actions">
+    <form method="post" action="{% url 'veltrix:versions-run' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">{% translate "Check now" %}</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block after_table %}
+{% if last_check.errors %}
+<div class="alert alert-warning mt-4">
+    <strong>{% translate "Registries not read in the last check" %}</strong> {% translate "(their news stay as they were):" %}
+    <ul class="mb-0">{% for e in last_check.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endblock %}

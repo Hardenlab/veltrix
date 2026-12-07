@@ -1,0 +1,138 @@
+{% load i18n %}{% load email_styles %}{% site_config as config %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}"><body style="margin:0;padding:0;background:#f3f4f6">
+{# Email HTML: inline styles only (mail clients ignore <style> and external CSS). Never served as a page. #}
+<div style="max-width:820px;margin:0 auto;background:#ffffff;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;font-size:14px">
+<div style="background:#111827;color:#f9fafb;padding:14px 18px">
+  <div style="font-size:12px;color:#9ca3af">{{ config.title }}</div>
+  <div style="font-size:18px;font-weight:700">{% blocktranslate with date=analysis.today|date:"SHORT_DATE_FORMAT" %}Vulnerabilities of {{ date }}{% endblocktranslate %}</div>
+</div>
+<div style="padding:6px 18px 18px">
+
+{% if analysis.baseline %}
+<p style="background:#fdf1e4;border:1px solid #f3c99c;padding:10px 12px;border-radius:6px">{% blocktranslate with n=report.to_decide_count %}First check: <b>starting point</b>. The {{ n }} vulnerabilities found are all to decide (no detailed list).{% endblocktranslate %}</p>
+{% endif %}
+
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>
+{% for label, n in report.numbers %}
+  <td style="padding:10px 12px;border:1px solid #e5e7eb;text-align:center;background:{% if forloop.counter <= 2 and n %}#fef2f2{% else %}#ffffff{% endif %}">
+    <div style="font-size:22px;font-weight:700;color:#1f2937">{{ n }}</div>
+    <div style="font-size:11px;color:#6b7280">{{ label }}</div>
+  </td>
+{% endfor %}
+</tr></table>
+
+{% if report.kev_groups %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #b91c1c;color:#1f2937">{% translate "KEVs without a decision: actively exploited, to assess first" %}</h2>
+{% for group in report.kev_groups %}{% include "emails/_image_findings.html" %}{% endfor %}
+{% endif %}
+
+{% if report.new_groups %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #dc2626;color:#1f2937">{% blocktranslate with n=report.new_count %}New ({{ n }}){% endblocktranslate %}</h2>
+{% for group in report.new_groups %}{% include "emails/_image_findings.html" %}
+{% if group.hidden %}<p style="color:#6b7280;font-size:12px;margin:0 0 10px">{% blocktranslate with n=group.hidden %}... and {{ n }} more (full list in the web app){% endblocktranslate %}</p>{% endif %}
+{% endfor %}
+{% endif %}
+
+{% if report.to_decide_groups %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #ea580c;color:#1f2937">{% blocktranslate with n=report.to_decide_count %}To decide ({{ n }}){% endblocktranslate %}</h2>
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:6px 0 14px">
+  <tr>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Image" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Total" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Critical" context "plural" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">KEV</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Since" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Exposure" %}</th>
+  </tr>
+  {% for group in report.to_decide_groups %}
+  <tr>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px;font-family:monospace">{{ group.tag }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ group.findings|length }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ group.critical }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ group.kev }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ group.since|date:"SHORT_DATE_FORMAT" }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{% level_badge group.level %}<br><span style="color:#6b7280;font-size:12px">{{ group.where_short }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if updates %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #b8520f;color:#1f2937">{% blocktranslate with n=updates|length %}New versions available ({{ n }}){% endblocktranslate %}</h2>
+{% include "emails/_image_updates.html" %}
+{% endif %}
+
+{% if analysis.expired %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #ca8a04;color:#1f2937">{% translate "Decisions expired or overtaken by a new version (back to decide)" %}</h2>
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:6px 0 14px">
+  <tr>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "Image" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">CVE</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "Was" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "End" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "Reason" %}</th>
+  </tr>
+  {% for d in analysis.expired %}
+  <tr>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px;font-family:monospace">{{ d.image_pattern }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ d.cve }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ d.get_status_display }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ d.end_label }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ d.reason }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% for section in report.decided %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #6b7280;color:#1f2937">{{ section.title }} ({{ section.total }})</h2>
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:6px 0 14px">
+  <tr>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "Image" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "How many" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "Until" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase">{% translate "Reason" %}</th>
+  </tr>
+  {% for g in section.groups %}
+  <tr>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px;font-family:monospace">{{ g.decision.image_pattern }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ g.count_label }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ g.decision.expires_on|date:"SHORT_DATE_FORMAT"|default:"-" }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{{ g.decision.reason }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+
+{% if report.resolved %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #16a34a;color:#1f2937">{% blocktranslate with n=analysis.resolved|length %}Resolved since the last check ({{ n }}){% endblocktranslate %}</h2>
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:6px 0 14px">
+  {% for image, cve in report.resolved %}
+  <tr>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:13px;font-family:monospace">{{ image }}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:13px">{{ cve }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if analysis.compliance %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #dc2626;color:#1f2937">{% blocktranslate with n=analysis.compliance|length %}Compliance with the rules: {{ n }} violations{% endblocktranslate %}</h2>
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:6px 0 14px">
+  {% for v in analysis.compliance %}<tr><td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:13px">{{ v }}</td></tr>{% endfor %}
+</table>
+{% else %}
+<h2 style="font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid #16a34a;color:#1f2937">{% translate "Compliance with the rules" %}</h2>
+<p style="margin:4px 0">{% translate "0 violations" as zero %}{% badge zero "#166534" "#dcfce7" %}</p>
+{% endif %}
+{% for d in analysis.disabled_rules %}<p style="margin:4px 0;font-size:13px;color:#854d0e">{% blocktranslate with note=d %}Attention: {{ note }}{% endblocktranslate %}</p>{% endfor %}
+
+{% if analysis.errors %}
+<div style="margin-top:20px;background:#fefce8;border:1px solid #fde047;padding:10px 12px;border-radius:6px"><b>{% translate "Errors of the check" %}</b> {% translate "(the results may be incomplete)" %}
+  <ul style="margin:6px 0 0;padding-left:18px">{% for e in analysis.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<p style="margin-top:28px;color:#6b7280;font-size:11px;line-height:1.5">{{ report.note }}<br>{{ config.title }}</p>
+</div></div>
+</body></html>

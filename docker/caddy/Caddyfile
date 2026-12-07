@@ -1,0 +1,40 @@
+# Caddy in front of gunicorn: HTTPS only, LAN only (firewall of the guest), certificate from Caddy's own local
+# CA (`tls internal`; its root certificate is installed once on the devices that open the site, see
+# readmes/deploy.md). Serves the static files from the shared volume.
+{
+	# The local CA lives in the caddy_data volume: keep it, or every device must trust a new root.
+	admin off
+	# Runs as an unprivileged user: never try to add the local CA to the container's system trust store.
+	skip_install_trust
+	# A browser opening an IP address sends no SNI: without this Caddy wouldn't know which certificate to present.
+	default_sni {$TLS_DEFAULT_SNI}
+}
+
+{$SITE_ADDRESS} {
+	tls internal
+
+	encode zstd gzip
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:8000 {
+			# The only client address Django trusts (core/client_ip.py, login lockouts).
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	header {
+		-Server
+		Referrer-Policy same-origin
+		X-Content-Type-Options nosniff
+	}
+}
+
+# Health check of the container only (compose.yaml): plain HTTP, never published outside the Docker network.
+:8081 {
+	respond /health 200
+}

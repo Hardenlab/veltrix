@@ -1,0 +1,9 @@
+{
+  "name": "veltrix-assets",
+  "private": true,
+  "description": "Frontend libraries served as static files (copied to static/vendor/ by the Docker build). Managed with npm so the lockfile, npm audit and Syft see them.",
+  "dependencies": {
+    "bootstrap": "5.3.9",
+    "htmx.org": "2.0.11"
+  }
+}

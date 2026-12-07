@@ -1,0 +1,18 @@
+.venv/
+.env
+.env.*
+!.env.example
+node_modules/
+build/
+staticfiles/
+__pycache__/
+*.pyc
+.ruff_cache/
+celerybeat-schedule*
+.DS_Store
+dev-data/
+# compiled translations: scripts/messages.sh (dev), the image build (stage `messages`)
+*.mo
+# written by setup.sh: the site address and the local CA root certificate
+.site
+*-root.crt

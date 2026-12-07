@@ -1,0 +1,6 @@
+# The collector runs on the host's own Python (3.11 or later), not the app's.
+extend = "../pyproject.toml"
+target-version = "py311"
+
+[lint.per-file-ignores]
+"tests/*" = ["S", "E501"]

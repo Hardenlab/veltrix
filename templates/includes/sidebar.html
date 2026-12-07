@@ -1,0 +1,51 @@
+{% load static %}{% load i18n %}{% with view=request.resolver_match.url_name %}
+<aside class="d-sidebar">
+    <a class="brand" href="{% url 'home' %}">
+        <div class="brand-logo">
+            <img class="logo-on-dark" src="{% static 'img/logo-dark.png' %}" alt="">
+            <img class="logo-on-light" src="{% static 'img/logo-light.png' %}" alt="">
+        </div>
+        <div class="brand-text">
+            <div class="brand-name">{{ site_name|default:"Veltrix" }}</div>
+            {% if site_name %}<div class="brand-tag">Veltrix</div>{% endif %}
+        </div>
+    </a>
+
+    <nav class="side-section">
+        <div class="side-label">{% translate "Menu" %}</div>
+        <a class="side-link{% if view == 'home' %} is-active{% endif %}" href="{% url 'home' %}" title="{% translate "Dashboard" %}">
+            <svg viewBox="0 0 24 24"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
+            <span>{% translate "Dashboard" %}</span>
+        </a>
+        <a class="side-link{% if view == 'vulnerabilities' or view == 'vulnerability' %} is-active{% endif %}" href="{% url 'veltrix:vulnerabilities' %}" title="{% translate "Vulnerabilities" %}">
+            <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <span>{% translate "Vulnerabilities" %}</span>
+        </a>
+        <a class="side-link{% if view == 'decisions' or view == 'decision-create' or view == 'decision-revoke' %} is-active{% endif %}" href="{% url 'veltrix:decisions' %}" title="{% translate "Decisions" %}">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>{% translate "Decisions" %}</span>
+        </a>
+        <a class="side-link{% if view == 'scans' or view == 'scan' or view == 'scan-run' %} is-active{% endif %}" href="{% url 'veltrix:scans' %}" title="{% translate "Checks" %}">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>{% translate "Checks" %}</span>
+        </a>
+        <a class="side-link{% if view == 'notifications' or view == 'notification' %} is-active{% endif %}" href="{% url 'veltrix:notifications' %}" title="{% translate "Notifications" %}">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span>{% translate "Notifications" %}</span>
+        </a>
+        <a class="side-link{% if view == 'monitoring' %} is-active{% endif %}" href="{% url 'veltrix:monitoring' %}" title="{% translate "Monitoring" %}">
+            <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>{% translate "Monitoring" %}</span>
+        </a>
+        <a class="side-link{% if view == 'versions' %} is-active{% endif %}" href="{% url 'veltrix:versions' %}" title="{% translate "Versions" %}">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>{% translate "Versions" %}</span>
+        </a>
+        <a class="side-link{% if view == 'config' or view == 'services' or view == 'service-guest' or view == 'rules' or view == 'images' or view == 'config-history' or view == 'config-import' or view == 'notification-targets' or view == 'notification-target-create' or view == 'notification-target-edit' %} is-active{% endif %}" href="{% url 'veltrix:config' %}" title="{% translate "Configuration" %}">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            <span>{% translate "Configuration" %}</span>
+        </a>
+    </nav>
+
+</aside>
+{% endwith %}

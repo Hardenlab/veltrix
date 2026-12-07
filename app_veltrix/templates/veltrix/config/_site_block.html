@@ -1,0 +1,43 @@
+{% load i18n crispy_forms_tags %}{% with form=card.form block=card.form.block %}<div class="card mb-4" id="block-{{ block.key }}">
+<form method="post" action="{% url 'veltrix:config-block' block.key %}"{% if can_edit %} hx-post="{% url 'veltrix:config-block' block.key %}" hx-target="#block-{{ block.key }}" hx-swap="outerHTML"{% endif %}>
+    {% csrf_token %}
+    {% if block.key == "labels" and can_edit %}<button type="submit" class="d-none" tabindex="-1" aria-hidden="true"></button>{# Enter saves, it doesn't press "Remove" #}{% endif %}
+    <div class="card-header d-flex justify-content-between align-items-baseline">
+        <div><span class="fw-semibold">{{ block.title }}</span> <span class="small text-muted ms-2">{{ block.intro }}</span></div>
+        {% if card.saved %}<span class="small text-success text-nowrap">{% translate "Saved" %} ✓</span>{% endif %}
+    </div>
+    <fieldset class="card-body"{% if not can_edit %} disabled{% endif %}>
+        {% for e in form.non_field_errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+        {% if block.key == "report" %}
+        <div class="row g-2 mb-3">
+            {% for key, label, text, radio in form.presets %}
+            <div class="col-md-6 col-xl-3">
+                <label class="preset-option card h-100 p-3{% if form.chosen_preset == key %} border-primary{% endif %}" for="{{ radio.id_for_label }}">
+                    <span class="form-check mb-1">
+                        <input type="radio" class="form-check-input" name="{{ radio.data.name }}" value="{{ key }}" id="{{ radio.id_for_label }}"{% if form.chosen_preset == key %} checked{% endif %}{% if can_edit %} hx-get="{% url 'veltrix:config-block' 'report' %}" hx-target="#block-report" hx-swap="outerHTML"{% endif %}>
+                        <span class="fw-semibold">{{ label }}</span>
+                    </span>
+                    <span class="small text-muted">{{ text }}</span>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+        {% if form.chosen_preset == "custom" %}
+        <div class="border rounded p-3 mb-3">{{ form.report_kev|as_crispy_field }}{{ form.report_min_severity|as_crispy_field }}{{ form.report_fixed_only|as_crispy_field }}</div>
+        {% else %}
+        {% for f in form %}{% if f.name != "preset" %}{{ f.as_hidden }}{% endif %}{% endfor %}
+        {% endif %}
+        <noscript><p class="small text-muted">{% translate "Custom: choose it, save, then set the three values." %}</p></noscript>
+        {% elif block.key == "labels" %}
+        {% include "veltrix/config/_labels.html" %}
+        {% elif block.key == "not_analyzed" %}
+        <label class="visually-hidden" for="{{ form.not_analyzed.id_for_label }}">{{ form.not_analyzed.label }}</label>{{ form.not_analyzed }}
+        {% for e in form.not_analyzed.errors %}<div class="small text-danger">{{ e }}</div>{% endfor %}
+        <div class="mb-3"></div>
+        {% else %}
+        {% for f in form %}{{ f|as_crispy_field }}{% endfor %}
+        {% endif %}
+        {% if can_edit %}<button type="submit" class="btn btn-primary btn-sm">{% translate "Save" %}</button>{% endif %}
+    </fieldset>
+</form>
+</div>{% endwith %}

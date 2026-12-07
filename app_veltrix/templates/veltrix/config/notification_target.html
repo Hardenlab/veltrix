@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title }} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item"><a href="{% url 'veltrix:notification-targets' %}">{% translate "Notifications" %}</a></span><span class="crumb-item current">{{ page_title }}</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{% translate "Configuration" %}</span>
+        <h1 class="page-title">{{ page_title }}</h1>
+        {% if kind %}<p class="page-sub">{{ kind.description }}</p>{% else %}<p class="page-sub">{% translate "Choose how you want to be told. You can add more than one." %}</p>{% endif %}
+    </div>
+</div>
+
+{% if not form %}
+<h2 class="h6 text-muted mt-2">{% translate "Email" %}</h2>
+<div class="row g-3 mb-4">
+{% for k in kinds %}{% if k.group == "email" %}{% include "veltrix/config/_kind_card.html" %}{% endif %}{% endfor %}
+</div>
+<h2 class="h6 text-muted">{% translate "Chat and push" %}</h2>
+<div class="row g-3 mb-4">
+{% for k in kinds %}{% if k.group == "chat" %}{% include "veltrix/config/_kind_card.html" %}{% endif %}{% endfor %}
+</div>
+<h2 class="h6 text-muted">{% translate "For experts" %}</h2>
+<div class="row g-3 mb-4">
+{% for k in kinds %}{% if k.group == "other" %}{% include "veltrix/config/_kind_card.html" %}{% endif %}{% endfor %}
+</div>
+<a href="{% url 'veltrix:notification-targets' %}" class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
+{% else %}
+{% if kind.help_url %}<p><a href="{{ kind.help_url }}" target="_blank" rel="noopener noreferrer">{{ kind.help_label }} ↗</a></p>{% endif %}
+<form method="post" action="{{ request.get_full_path }}">
+    {% csrf_token %}
+    <div class="card mb-4"><div class="card-body">{{ form|crispy }}</div></div>
+    <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
+    <a href="{% if row %}{% url 'veltrix:notification-targets' %}{% else %}{% url 'veltrix:notification-target-create' %}{% endif %}" class="btn btn-outline-secondary">{% if row %}{% translate "Cancel" %}{% else %}{% translate "Back" %}{% endif %}</a>
+</form>
+{% endif %}
+{% endblock %}

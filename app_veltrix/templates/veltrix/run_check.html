@@ -1,0 +1,26 @@
+{% extends "form_page.html" %}
+{% load i18n %}
+{% block submit_label %}{% translate "Run" %}{% endblock %}
+
+{% block after_form %}
+{% if host_requests %}
+<div class="card mt-4">
+    <div class="card-header">{% translate "Last requests to the host" %}</div>
+    <div class="table-responsive">
+    <table class="table table-sm mb-0">
+        <thead><tr><th>{% translate "Request" %}</th><th>{% translate "Created" %}</th><th>{% translate "State" %}</th><th>{% translate "Outcome" %}</th></tr></thead>
+        <tbody>
+        {% for r in host_requests %}
+        <tr>
+            <td>{{ r.get_kind_display }}</td>
+            <td>{{ r.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td>{{ r.get_status_display }}</td>
+            <td class="small text-pre">{{ r.result|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,95 @@
+{% load i18n %}{% load static %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="dark"{% block html_attrs %}{% endblock %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site_title }}{% endblock %}</title>
+    <script nonce="{{ csp_nonce }}">
+        // Sets the theme before first paint (no light flash); dark unless the user chose light. A page may lock it
+        // (data-theme-lock: the login is always dark).
+        (function () {
+            var theme = "dark";
+            var locked = document.documentElement.getAttribute("data-theme-lock");
+            if (locked) {
+                document.documentElement.setAttribute("data-bs-theme", locked);
+                return;
+            }
+            try {
+                var saved = localStorage.getItem("theme");
+                if (saved === "light" || saved === "dark") theme = saved;
+            } catch (e) {}
+            document.documentElement.setAttribute("data-bs-theme", theme);
+        })();
+    </script>
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon-32.png' %}" sizes="32x32">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    <link rel="preload" href="{% static 'vendor/fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/adminator.css' %}">
+    <link rel="stylesheet" href="{% static 'css/veltrix.css' %}">
+    {# htmx locked down for the CSP: no eval (hx-on, js: values), no <script> in swapped fragments, no injected <style>, no style attributes copied while settling, no page snapshots in sessionStorage; see readmes/security.md #}
+    <meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "includeIndicatorStyles": false, "historyCacheSize": 0, "selfRequestsOnly": true, "attributesToSettle": ["class", "width", "height"]}'>
+    {% block extra_head %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% block body %}
+    <div class="shell">
+        {% include "includes/sidebar.html" %}
+
+        <div class="main">
+            <header class="d-topbar">
+                <div class="crumbs">
+                    <button type="button" class="icon-btn hamburger" data-drawer-open aria-label="{% translate "Open the menu" %}">
+                        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                    {% block crumbs %}<span class="crumb-item current">{{ site_title }}</span>{% endblock %}
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="icon-btn" id="themeToggle" aria-label="{% translate "Change theme" %}">
+                        <svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <svg class="theme-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    </button>
+                    <div class="dropdown">
+                        <button type="button" class="avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate "Account menu" %}">{{ user.username|slice:":2"|upper }}</button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <div class="dd-profile-head">
+                                <div class="dd-profile-name">{{ user.get_full_name|default:user.username }}</div>
+                                {% if user.email %}<div class="dd-profile-email">{{ user.email }}</div>{% endif %}
+                            </div>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                                    {% translate "Log out" %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate "Close" %}"></button>
+                </div>
+                {% endfor %}
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="d-footer">
+                <div>&copy; {% now "Y" %} {{ site_title }}</div>
+            </footer>
+        </div>
+    </div>
+    <div class="drawer-backdrop" data-drawer-close aria-hidden="true"></div>
+{% endblock %}
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/shell.js' %}"></script>
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,96 @@
+{% load i18n %}{% load veltrix_ui %}{% url 'veltrix:service-guest' card.guest.id as card_url %}<div class="card mb-3" id="guest-{{ card.guest.id }}">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold">{{ card.guest.name }}</span>
+        <span class="mono small text-muted">{{ card.guest.id }}</span><span class="small text-muted">{{ card.guest.kind|guest_kind }}</span>
+        {% if card.undeclared %}<span class="badge text-bg-warning ms-auto">{% blocktranslate count n=card.undeclared %}{{ n }} not declared{% plural %}{{ n }} not declared{% endblocktranslate %}</span>{% endif %}
+    </div>
+    <div class="card-body border-bottom">
+        {% if card.edit == "exposure" %}
+        {% include "veltrix/config/_service_form.html" with action="exposure" key="" %}
+        {% else %}
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-muted">{% translate "From the internet:" %}</span>
+            {% if card.mode == "lan" %}<span class="badge text-bg-secondary">{% translate "No, local network only" %}</span>
+            {% elif card.mode == "via" %}<span class="badge text-bg-danger">{% translate "Yes, through" %}</span> <span class="mono small text-break">{{ card.entry_names|join:", " }}</span>
+            {% elif card.mode == "all" %}<span class="badge text-bg-danger">{% translate "Yes, all its containers" %}</span>
+            {% else %}<span class="badge text-bg-warning">{% translate "Not declared" %}</span>{% endif %}
+            {% if can_edit %}<a class="btn btn-sm btn-outline-primary ms-auto" href="{% url 'veltrix:services' %}?guest={{ card.guest.id|urlencode }}&amp;edit=exposure{% if filter %}&amp;filter={{ filter }}{% endif %}#guest-{{ card.guest.id }}" hx-get="{{ card_url }}?edit=exposure&amp;filter={{ filter }}" hx-target="#guest-{{ card.guest.id }}" hx-swap="outerHTML">{% if card.mode %}{% translate "Change" context "button" %}{% else %}{% translate "Declare" %}{% endif %}</a>{% endif %}
+        </div>
+        {% if card.reason %}<div class="small mt-1">{{ card.reason }}</div>{% endif %}
+        {% if card.declaration %}<div class="small text-muted mt-1">{% include "veltrix/config/_declared_by.html" with d=card.declaration %}</div>{% endif %}
+        {% endif %}
+        {% with ssh=card.guest.ssh %}{% if ssh %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <span class="small text-muted">{% translate "SSH key exchange:" %}</span>
+            {% if ssh.result == "post-quantum" %}<span class="badge text-bg-success">{% translate "post-quantum" %}</span>
+            {% elif ssh.result == "classic" %}<span class="badge text-bg-warning">{% translate "classic only" %}</span>
+            {% else %}<span class="badge border text-body-secondary">{% translate "not measured" %}</span>{% endif %}
+            <span class="mono small text-muted text-break">{{ ssh|kex_text }}</span>
+        </div>
+        {% if card.ssh_hint %}<div class="small">{% include "veltrix/config/_hint.html" with hint=card.ssh_hint %}</div>{% endif %}
+        {% endif %}{% endwith %}
+
+        {% if card.exceptions or card.edit == "exception" and card.edit_key == "" %}
+        <div class="mt-3">
+            <div class="small fw-semibold mb-1">{% translate "Exceptions for every container" %}</div>
+            {% for e in card.exceptions %}{% include "veltrix/config/_exception_item.html" %}{% endfor %}
+            {% if card.edit == "exception" and card.edit_key == "" %}{% include "veltrix/config/_service_form.html" with action="exception" key="" %}{% endif %}
+        </div>
+        {% endif %}
+        {% if can_edit and card.edit != "exception" or can_edit and card.edit_key != "" %}
+        <a class="btn btn-sm btn-link px-0 mt-2" href="{% url 'veltrix:services' %}?guest={{ card.guest.id|urlencode }}&amp;edit=exception{% if filter %}&amp;filter={{ filter }}{% endif %}#guest-{{ card.guest.id }}" hx-get="{{ card_url }}?edit=exception&amp;key=&amp;filter={{ filter }}" hx-target="#guest-{{ card.guest.id }}" hx-swap="outerHTML">+ {% translate "Exception for every container" %}</a>
+        {% endif %}
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for r in card.rows %}
+        <li class="list-group-item{% if not r.declared %} list-group-item-warning{% endif %}">
+            <details{% if card.open_key and card.open_key == r.key %} open{% endif %}>
+                <summary>
+                    <span class="mono small text-break">{{ r.container.name }}</span>
+                    {% if r.ignored is not None %}<span class="badge text-bg-secondary">{% translate "Ignored" %}</span>
+                    {% else %}
+                    {% level_badge r.exposure.level %}
+                    {% if r.entry_point %}<span class="badge border text-body-secondary">{% translate "entry point" %}</span>{% endif %}
+                    {% if r.violations %}<span class="badge text-bg-danger">{% blocktranslate count n=r.violations|length %}{{ n }} rule not met{% plural %}{{ n }} rules not met{% endblocktranslate %}</span>
+                    {% elif r.warnings %}<span class="badge text-bg-warning">{% blocktranslate count n=r.warnings|length %}{{ n }} warning{% plural %}{{ n }} warnings{% endblocktranslate %}</span>
+                    {% elif r.checks %}<span class="badge text-bg-success">{% translate "compliant" %}</span>{% endif %}
+                    {% endif %}
+                    {% if r.exceptions or r.waived %}<span class="badge border text-body-secondary">{% translate "exceptions" %}</span>{% endif %}
+                </summary>
+                <div class="mt-2 small">
+                    {% if r.key != r.container.name %}<div class="text-muted mono text-break">{% blocktranslate with key=r.key %}Compose service {{ key }}{% endblocktranslate %}</div>{% endif %}
+                    <div class="text-muted">{% translate "Image:" %} <span class="mono text-break">{{ r.container.image }}</span></div>
+                    {% if r.ignored is not None %}
+                    <p class="mt-2 mb-2">{% translate "Ignored altogether: not monitored, not checked, no new versions." %}
+                        {% if r.ignored_by_label %}<span class="text-muted">{% translate "By a label on the container." %}</span>{% elif r.ignored %}<span class="text-muted">{{ r.ignored }}</span>{% endif %}</p>
+                    {% else %}
+                    <div class="text-muted mb-2">{{ r.exposure.text }}</div>
+                    {% if r.checks %}
+                    <div class="fw-semibold mb-1">{% translate "Rules" %}</div>
+                    <ul class="list-unstyled mb-2">
+                        {% for c in r.checks %}
+                        <li class="mb-1">
+                            {% if c.state == "ok" %}<span class="badge text-bg-success">OK</span>{% elif c.state == "violation" %}<span class="badge text-bg-danger">{% translate "No" %}</span>{% elif c.state == "warning" %}<span class="badge text-bg-warning">{% translate "Warning" %}</span>{% else %}<span class="badge border text-body-secondary">{% translate "exception" %}</span>{% endif %}
+                            {{ c.setting.rule.title }} <span class="text-muted">· {{ c.detail }}</span>
+                            {% if c.waived is not None %}<div class="text-muted ps-3">{% if c.by_label %}{% translate "label:" %}{% else %}{% translate "exception:" %}{% endif %} {{ c.waived }}</div>{% endif %}
+                            {% for hint in c.hints %}{% include "veltrix/config/_hint.html" %}{% endfor %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    {% endif %}
+                    {% for e in r.exceptions %}{% include "veltrix/config/_exception_item.html" %}{% endfor %}
+                    {% if card.edit == "exception" and card.edit_key == r.key %}
+                    {% include "veltrix/config/_service_form.html" with action="exception" key=r.key %}
+                    {% elif can_edit %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'veltrix:services' %}?guest={{ card.guest.id|urlencode }}&amp;edit=exception&amp;key={{ r.key|urlencode }}{% if filter %}&amp;filter={{ filter }}{% endif %}#guest-{{ card.guest.id }}" hx-get="{{ card_url }}?edit=exception&amp;key={{ r.key|urlencode }}&amp;filter={{ filter }}" hx-target="#guest-{{ card.guest.id }}" hx-swap="outerHTML">+ {% translate "Add an exception" %}</a>
+                    {% endif %}
+                </div>
+            </details>
+        </li>
+        {% empty %}
+        <li class="list-group-item small text-muted">{% translate "No container of this guest matches the filter." %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% if oob %}{% include "veltrix/config/_services_summary.html" %}{% endif %}

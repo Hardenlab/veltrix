@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:veltrix:schema:inventory-v1",
+  "title": "veltrix inventory, version 1",
+  "description": "What a collector measured on one host: its guests and the containers running in them. Written by the collector as inventory.json (atomic replace), read by the app from a read-only mount. Facts only: nothing here is a declaration or a choice. See docs/inventory-format.md.",
+  "type": "object",
+  "required": ["format", "version", "collector", "collected_at", "guests", "errors"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "veltrix-inventory"},
+    "version": {"const": 1},
+    "collector": {
+      "type": "object",
+      "required": ["name", "version", "provider"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "description": "e.g. veltrix-collector"},
+        "version": {"type": "string"},
+        "provider": {
+          "type": "string",
+          "description": "How guests were found: 'host' (the machine itself, no guests), 'proxmox'. Future: 'libvirt', 'incus'.",
+          "enum": ["host", "proxmox", "libvirt", "incus"]
+        },
+        "hostname": {"type": "string", "description": "Name of the machine the collector runs on."}
+      }
+    },
+    "collected_at": {"type": "string", "format": "date-time", "description": "RFC 3339, with time zone."},
+    "errors": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "What could not be read in this round. The app shows them; a guest that failed keeps the containers of its last good round (see guest.containers_at)."
+    },
+    "guests": {"type": "array", "items": {"$ref": "#/$defs/guest"}},
+    "key_exchange": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/key_exchange"},
+      "description": "How the services agree on their keys, measured from the host: one entry per endpoint (the TCP ports containers publish, SSH of every running guest). Optional: older collectors don't write it."
+    }
+  },
+  "$defs": {
+    "guest": {
+      "type": "object",
+      "required": ["id", "name", "kind", "state", "runtime", "containers"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$",
+          "description": "Stable, unique on this host: 'host' for the provider 'host'; 'ct<vmid>' / 'vm<vmid>' on Proxmox."
+        },
+        "name": {"type": "string"},
+        "kind": {"enum": ["host", "vm", "system-container"]},
+        "state": {"enum": ["running", "stopped", "paused", "unknown"]},
+        "autostart": {"type": ["boolean", "null"], "description": "Starts with the host; null when the provider can't tell."},
+        "addresses": {"type": "array", "items": {"type": "string"}, "description": "IP addresses, informative only (loopback and link-local left out)."},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "runtime": {
+          "type": ["string", "null"],
+          "enum": ["docker", "podman", null],
+          "description": "The container runtime found in the guest; null when none (or the guest isn't inspected: see 'inspected')."
+        },
+        "inspected": {
+          "type": "boolean",
+          "description": "Whether the collector looked inside the guest. False for stopped guests and for VMs the collector was not set up to enter."
+        },
+        "containers_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When 'containers' was read. Older than collected_at when this round could not read them (guest stopped or error): the last known state."
+        },
+        "containers": {"type": "array", "items": {"$ref": "#/$defs/container"}},
+        "details": {
+          "type": "object",
+          "description": "Provider-specific facts, informative only (e.g. Proxmox: vmid, unprivileged, memory_max_mb). The app never decides on them."
+        }
+      }
+    },
+    "container": {
+      "type": "object",
+      "required": ["name", "id", "image", "image_id", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "id": {"type": "string", "description": "Short container id (12 hex)."},
+        "image": {"type": "string", "description": "The image reference as configured, e.g. repo:tag or repo:tag@sha256:..."},
+        "image_id": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "description": "Content id of the image (names its SBOM)."},
+        "image_missing": {"type": "boolean", "description": "The image no longer exists in the runtime (deleted under a running container)."},
+        "repo_digest": {"type": ["string", "null"], "description": "repo@sha256:... the image was pulled with; null for images built locally."},
+        "image_created": {"type": ["string", "null"]},
+        "state": {"type": "string", "description": "Runtime state: running, exited, restarting, ..."},
+        "health": {"type": ["string", "null"], "description": "healthy, unhealthy, starting; null without a health check."},
+        "healthcheck": {"type": "boolean"},
+        "user": {"type": "string", "description": "Configured user; empty = the image's default (often root)."},
+        "labels": {
+          "type": "object",
+          "additionalProperties": {"type": "string"},
+          "description": "Container labels, without those whose name suggests a secret (password, secret, token, key)."
+        },
+        "privileged": {"type": "boolean"},
+        "memory_limit": {"type": "integer", "minimum": 0, "description": "Bytes; 0 = no limit."},
+        "memory_swap_limit": {"type": "integer", "description": "Bytes, memory + swap; 0 = runtime default, -1 = unlimited."},
+        "restart_policy": {"type": ["string", "null"]},
+        "network_mode": {"type": ["string", "null"]},
+        "devices": {"type": "array", "items": {"type": "string"}},
+        "cap_add": {"type": "array", "items": {"type": "string"}},
+        "ports": {
+          "type": "array",
+          "description": "Published ports.",
+          "items": {
+            "type": "object",
+            "required": ["container_port", "protocol", "host_port"],
+            "additionalProperties": false,
+            "properties": {
+              "container_port": {"type": "integer"},
+              "protocol": {"enum": ["tcp", "udp", "sctp"]},
+              "host_ip": {"type": ["string", "null"], "description": "Address the port is bound to; empty/null = every address."},
+              "host_port": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "mounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "target"],
+            "additionalProperties": false,
+            "properties": {
+              "type": {"type": "string", "description": "bind, volume, tmpfs, ..."},
+              "source": {"type": ["string", "null"], "description": "Volume name or host path."},
+              "target": {"type": "string"},
+              "read_write": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "key_exchange": {
+      "type": "object",
+      "required": ["service", "guest", "address", "port", "result", "detail", "measured_at"],
+      "additionalProperties": false,
+      "properties": {
+        "service": {"enum": ["tls", "ssh"]},
+        "guest": {"type": "string"},
+        "container": {"type": ["string", "null"], "description": "The container publishing the port (TLS); null for SSH."},
+        "address": {"type": "string"},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "server_name": {"type": "string", "description": "The name asked for (SNI), from the collector's settings."},
+        "result": {
+          "enum": ["post-quantum", "classic", "no-tls", "needs-name", "unreachable", "error"],
+          "description": "post-quantum: a hybrid with ML-KEM (TLS: the group the server picked; SSH: offered by the server); classic: without; no-tls: the port doesn't speak TLS; needs-name: the TLS server answers only to a name (set it in the collector's settings); unreachable: not reachable from the host (a firewall, a loopback binding); error: not measured, see detail."
+        },
+        "detail": {"type": "string", "description": "TLS: the group picked (e.g. X25519MLKEM768); SSH: the post-quantum methods offered, or the first ones; otherwise why."},
+        "measured_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

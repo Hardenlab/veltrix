@@ -1,0 +1,21 @@
+{% extends "form_page.html" %}
+{% load i18n %}
+{% load veltrix_ui %}
+
+{% block before_form %}
+<div class="card mb-4">
+    <table class="table table-sm mb-0 kv">
+        <tbody>
+            <tr><th>{% translate "Decision" %}</th><td>#{{ decision.pk }} {% status_badge decision.status %}</td></tr>
+            <tr><th>{% translate "Image" %}</th><td class="mono">{{ decision.image_pattern }}</td></tr>
+            <tr><th>{% translate "CVE" %}</th><td class="mono">{{ decision.cve }}</td></tr>
+            <tr><th>{% translate "Reason" %}</th><td>{{ decision.reason }}</td></tr>
+            <tr><th>{% translate "Decided" %}</th><td>{% blocktranslate with date=decision.decided_at|date:"SHORT_DATETIME_FORMAT" by=decision.decided_by %}{{ date }} by {{ by }}{% endblocktranslate %}</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>{% translate "The decision stays in the history; the vulnerabilities it covered are back to decide." %}</p>
+{% endblock %}
+
+{% block form_body %}{% endblock %}
+{% block submit_label %}{% translate "Revoke" %}{% endblock %}

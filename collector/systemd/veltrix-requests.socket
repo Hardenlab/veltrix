@@ -1,0 +1,15 @@
+[Unit]
+Description=veltrix: requests of the app to the host (closed list, see docs/inventory-format.md)
+
+[Socket]
+ListenStream=/run/veltrix-requests/requests.sock
+DirectoryMode=0755
+SocketMode=0600
+# Only the app's worker may connect. Its uid as the host sees it (for an unprivileged LXC container, shifted by
+# the id map, e.g. 100000 + 1001) need not exist as a user here, so SocketUser= can't name it: chown instead.
+ExecStartPost=/bin/chown @SOCKET_UID@:root /run/veltrix-requests/requests.sock
+Accept=yes
+MaxConnections=1
+
+[Install]
+WantedBy=sockets.target

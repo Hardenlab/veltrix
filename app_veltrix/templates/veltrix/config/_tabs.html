@@ -1,0 +1,8 @@
+{% load i18n %}<ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link{% if config_tab == 'site' %} active{% endif %}" href="{% url 'veltrix:config' %}">{% translate "General" %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if config_tab == 'services' %} active{% endif %}" href="{% url 'veltrix:services' %}">{% translate "Services" %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if config_tab == 'rules' %} active{% endif %}" href="{% url 'veltrix:rules' %}">{% translate "Rules" %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if config_tab == 'images' %} active{% endif %}" href="{% url 'veltrix:images' %}">{% translate "Images" %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if config_tab == 'notifications' %} active{% endif %}" href="{% url 'veltrix:notification-targets' %}">{% translate "Notifications" %}</a></li>
+</ul>
+{% if not can_edit %}<div class="alert alert-info">{% translate "Only administrators can change the configuration." %}</div>{% endif %}

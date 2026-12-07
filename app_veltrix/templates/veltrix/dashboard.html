@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load veltrix_ui %}
+
+{% block crumbs %}<span class="crumb-item current">{% translate "Dashboard" %}</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{% translate "Self-hosted server" %}</span>
+        <h1 class="page-title">{% translate "Vulnerabilities" %}</h1>
+        <p class="page-sub">
+            {% if scan %}{% translate "Last check:" %} <a href="{% url 'veltrix:scan' scan.pk %}">{{ scan }}</a>{% if scan.errors %} — <span class="text-warning">{% blocktranslate count n=scan.errors|length %}{{ n }} error{% plural %}{{ n }} errors{% endblocktranslate %}</span>{% endif %}
+            {% else %}{% translate "No check run yet." %}{% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'veltrix:scan-run' %}" class="btn btn-primary">{% translate "Run a check now" %}</a>
+    </div>
+</div>
+
+{% if setup %}
+<div class="card mb-4" id="setup">
+    <div class="card-header"><span class="fw-semibold">{% translate "First setup" %}</span> <span class="small text-muted ms-2">{% translate "Four steps; this list goes away when they are done." %}</span></div>
+    <ol class="list-group list-group-flush list-group-numbered">
+        {% for step in setup %}
+        <li class="list-group-item d-flex gap-3 align-items-start">
+            <div class="flex-grow-1">
+                {% if step.done %}<span class="text-success">✓</span> <span class="text-muted text-decoration-line-through">{{ step.title }}</span>
+                {% else %}<a href="{{ step.url }}" class="fw-semibold">{{ step.title }}</a>
+                <div class="small text-muted">{{ step.text }}</div>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+</div>
+{% endif %}
+
+<div class="stat-grid">
+    {% for status, n in tiles %}
+    <a class="stat{% if n and forloop.counter <= 2 %} is-alert{% endif %}" href="{% url 'veltrix:vulnerabilities' %}?status={{ status.value }}">
+        <div class="stat-value">{{ n }}</div>
+        <div class="stat-label">{{ status.label }}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="card h-100">
+            <div class="card-header">{% blocktranslate with n=open_kev_total %}KEVs without a decision ({{ n }}): actively exploited, to assess first{% endblocktranslate %}</div>
+            {% if open_kevs %}
+            <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>{% translate "CVE" %}</th><th>{% translate "Image" %}</th><th>{% translate "Severity" %}</th><th>{% translate "Exposure" %}</th></tr></thead>
+                <tbody>
+                {% for f in open_kevs %}
+                <tr>
+                    <td class="text-nowrap"><a class="mono" href="{% url 'veltrix:vulnerability' f.vulnerability_id %}">{{ f.vulnerability.cve }}</a></td>
+                    <td class="mono small">{{ f.image_tag }}</td>
+                    <td>{% severity_badge f.severity %}</td>
+                    <td>{% level_badge f.exposure_level %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% if open_kev_total > open_kevs|length %}
+            <div class="card-body pt-2"><a href="{% url 'veltrix:vulnerabilities' %}?status=open&kev=true">{% translate "All the KEVs to decide" %}</a></div>
+            {% endif %}
+            {% else %}
+            <div class="card-body text-muted">{% translate "No KEV to decide." %}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+        <div class="card mb-4">
+            <div class="card-header">{% translate "Last notification" %}</div>
+            <div class="card-body">
+                {% if last_notification %}
+                <a href="{% url 'veltrix:notification' last_notification.pk %}">{{ last_notification.subject }}</a>
+                <div class="small text-muted">{{ last_notification.created_at|date:"SHORT_DATETIME_FORMAT" }} · {% if last_notification.sent %}{% translate "sent" %}{% else %}<span class="text-danger">{% translate "not sent" %}</span>{% endif %}</div>
+                {% else %}<span class="text-muted">{% translate "No notifications." %}</span>{% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">{% translate "Monitoring" %}</div>
+            {% if events %}
+            <ul class="list-group list-group-flush">
+                {% for e in events %}
+                <li class="list-group-item small"><span class="text-muted">{{ e.created_at|date:"SHORT_DATETIME_FORMAT" }}</span> <span class="text-pre">{{ e.message|truncatechars:160 }}</span></li>
+                {% endfor %}
+            </ul>
+            <div class="card-body pt-2"><a href="{% url 'veltrix:monitoring' %}">{% translate "All the changes" %}</a></div>
+            {% else %}
+            <div class="card-body text-muted">{% translate "No change recorded." %}</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

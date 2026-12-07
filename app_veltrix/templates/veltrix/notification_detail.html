@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ notification.subject }} — {{ site_title }}{% endblock %}
+
+{% block crumbs %}
+<span class="crumb-item"><a href="{{ back_url }}">{% translate "Notifications" %}</a></span>
+<span class="crumb-item current">{{ notification.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{{ notification.get_kind_display }}</span>
+        <h1 class="page-title">{{ notification.subject }}</h1>
+        <p class="page-sub">{{ notification.created_at|date:"SHORT_DATETIME_FORMAT" }} ·
+            {% if notification.sent %}{% translate "sent" %}{% else %}<span class="text-danger">{% translate "not sent" %}</span>{% endif %}
+            {% if notification.scan_id %}· <a href="{% url 'veltrix:scan' notification.scan_id %}">{% translate "check" %}</a>{% endif %}</p>
+    </div>
+    <div class="page-actions"><a href="{{ back_url }}" class="btn btn-outline-secondary">&larr; {% translate "Notifications" %}</a></div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">{% translate "Deliveries" %}</div>
+    <ul class="list-group list-group-flush">
+        {% for d in deliveries %}
+        <li class="list-group-item small">
+            <strong>{{ d.service }}</strong> <span class="mono">{{ d.target }}</span>
+            <span class="text-muted">({{ d.get_format_display }})</span> · {{ d.at|date:"DATETIME_FORMAT" }} ·
+            {% if d.sent %}<span class="badge text-bg-success">{% translate "sent" %}</span>{% else %}<span class="badge text-bg-danger">{% translate "not sent" %}</span> <span class="text-danger">{{ d.error }}</span>{% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item small text-muted">{% translate "No deliveries" %}{% if notification.error %}: {{ notification.error }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% if notification.html %}
+<iframe class="email-frame mb-4" src="{% url 'veltrix:notification-html' notification.pk %}" sandbox="{{ sandbox }}" title="{% translate "HTML message" %}"></iframe>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="card-header">{% translate "Text" %}</div>
+    <div class="card-body"><pre class="email-text">{{ notification.text }}</pre></div>
+</div>
+{% if notification.short %}
+<div class="card">
+    <div class="card-header">{% translate "Summary (text targets)" %}</div>
+    <div class="card-body"><pre class="email-text">{{ notification.short }}</pre></div>
+</div>
+{% endif %}
+{% endblock %}

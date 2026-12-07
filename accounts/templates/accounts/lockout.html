@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Access blocked" %} — {{ site_title }}{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+    <main class="auth-main">
+        <div class="auth-card">
+            <h2>{% translate "Access blocked" %}</h2>
+            <p class="sub">{% translate "Too many failed login attempts from this address. Try again later." %}</p>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary w-100">{% translate "Back to login" %}</a>
+        </div>
+    </main>
+</div>
+{% endblock %}

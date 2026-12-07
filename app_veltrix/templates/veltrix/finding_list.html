@@ -1,0 +1,25 @@
+{% extends "list_page.html" %}
+{% load i18n %}
+
+{% block page_sub %}
+<p class="page-sub">{% if scan %}{% translate "Found by the check" %} <a href="{% url 'veltrix:scan' scan.pk %}">{{ scan }}</a>{% if scan_is_latest %} {% translate "(the last one)" %}{% else %} — <a href="{% url 'veltrix:vulnerabilities' %}">{% translate "go to the last check" %}</a>{% endif %}{% else %}{% translate "No check run yet." %}{% endif %}</p>
+{% endblock %}
+
+{% block filter_hidden %}{% if scan and not scan_is_latest %}<input type="hidden" name="scan" value="{{ scan.pk }}">{% endif %}{% endblock %}
+
+{% block page_actions %}
+<div class="page-actions">
+    <a href="{% url 'veltrix:decision-create' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-primary">{% translate "New decision" %}</a>
+</div>
+{% endblock %}
+
+{% block after_table %}
+{# The checkboxes of the table belong to this form (form="bulk-decide"). #}
+<form id="bulk-decide" method="get" action="{% url 'veltrix:decision-create' %}" class="mt-3">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-primary">{% translate "Decide the selected ones" %}</button>
+    <span class="text-muted small ms-2">{% translate "One decision for each selected vulnerability, even of different images." %}</span>
+</form>
+{% endblock %}
+
+{% block reset_query %}{% if scan and not scan_is_latest %}scan={{ scan.pk }}{% endif %}{% endblock %}

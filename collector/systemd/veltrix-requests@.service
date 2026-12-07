@@ -1,0 +1,12 @@
+[Unit]
+Description=veltrix: one request of the app to the host
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veltrix-collector request
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+# The app stops waiting after 40 minutes.
+TimeoutStartSec=45min
+Nice=10

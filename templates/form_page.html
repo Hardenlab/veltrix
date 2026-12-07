@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title }} — {{ site_title }}{% endblock %}
+
+{% block crumbs %}
+<span class="crumb-item"><a href="{{ back_url }}">{{ section_title }}</a></span>
+<span class="crumb-item current">{{ page_title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{{ section_title }}</span>
+        <h1 class="page-title">{{ page_title }}</h1>
+    </div>
+</div>
+
+{% if form_notice %}<div class="alert alert-warning">{{ form_notice }}</div>{% endif %}
+
+{% block before_form %}{% endblock %}
+
+<form method="post" action="{{ request.get_full_path }}"{% block form_attrs %}{% endblock %}>
+    {% csrf_token %}
+    {% block form_body %}
+    <div class="card mb-4">
+        <div class="card-body">{{ form|crispy }}</div>
+    </div>
+
+    {% endblock %}
+
+    <button type="submit" class="btn btn-primary">{% block submit_label %}{% translate "Save" %}{% endblock %}</button>
+    <a href="{{ back_url }}" class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
+</form>
+{% block after_form %}{% endblock %}
+{% endblock %}
+
+{% block extra_js %}{{ form.media.js }}{% endblock %}

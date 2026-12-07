@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Images" %} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item"><a href="{% url 'veltrix:config' %}">{% translate "Configuration" %}</a></span><span class="crumb-item current">{% translate "Images" %}</span>{% endblock %}
+
+{% block content %}
+{% translate "The images the server runs, and which new versions to tell you about." as sub %}
+{% include "veltrix/config/_head.html" with title=_("Images") sub=sub %}
+{% include "veltrix/config/_tabs.html" %}
+
+<p class="text-muted">{% blocktranslate trimmed %}
+By default Veltrix tells you about every higher version. For an image whose next major version needs work (a
+database: PostgreSQL 18 to 19 needs a migration), choose “only within the current major”: you hear about 18.x
+fixes, not about 19.
+{% endblocktranslate %}</p>
+
+{% if rows %}
+<div class="card"><ul class="list-group list-group-flush">
+{% for row in rows %}{% include "veltrix/config/_image_row.html" %}{% endfor %}
+</ul></div>
+{% else %}
+<div class="alert alert-secondary">{% translate "No image in the inventory yet." %}</div>
+{% endif %}
+{% endblock %}

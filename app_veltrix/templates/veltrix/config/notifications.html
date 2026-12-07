@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Notifications" %} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item"><a href="{% url 'veltrix:config' %}">{% translate "Configuration" %}</a></span><span class="crumb-item current">{% translate "Notifications" %}</span>{% endblock %}
+
+{% block content %}
+{% translate "Where Veltrix tells you what it finds: the morning report, the monitoring and the new versions." as sub %}
+{% include "veltrix/config/_head.html" with title=_("Notifications") sub=sub %}
+{% include "veltrix/config/_tabs.html" %}
+
+<p class="text-muted">{% translate "With no destination, nothing is sent: the messages are only kept in the archive (Notifications in the menu). An email gets the whole report; a chat (Telegram, ntfy…) a short summary with the link to this site." %}</p>
+
+{% if sending_off %}<div class="alert alert-warning">{% blocktranslate %}Sending turned off (<code>NOTIFICATIONS_ENABLED=False</code> in .env): notifications are only archived.{% endblocktranslate %}</div>{% endif %}
+{% if key_missing %}<div class="alert alert-warning">{% blocktranslate %}<code>SECRETS_KEY</code> is missing in .env: without it the destinations (which contain passwords and tokens) can't be saved. Generate it with <code>python manage.py generate_secrets_key</code>.{% endblocktranslate %}</div>{% endif %}
+
+{% for t in targets %}
+<div class="card mb-3" id="target-{{ t.row.pk }}">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-start">
+        <div class="flex-grow-1">
+            <div class="fw-semibold">{{ t.row.name }}{% if not t.row.enabled %} <span class="badge text-bg-secondary">{% translate "off" %}</span>{% endif %}</div>
+            <div class="small text-muted">{% if t.kind %}{{ t.kind.label }}{% else %}{{ t.row.kind }}{% endif %} · <span class="text-break">{{ t.summary }}</span></div>
+            <div class="small mt-1">{% if t.format == "html" %}{% translate "Whole report" %}{% else %}{% translate "Short summary" %}{% endif %} · {% for e in t.events %}{{ e }}{% if not forloop.last %}; {% endif %}{% endfor %}</div>
+            <div class="small text-muted mt-1">{% translate "Last delivery:" %}
+                {% if t.last %}{{ t.last.at|date:"SHORT_DATETIME_FORMAT" }} {% if t.last.sent %}<span class="badge text-bg-success">{% translate "arrived" %}</span>{% else %}<span class="badge text-bg-danger">{% translate "failed" %}</span> <span class="text-break">{{ t.last.error|truncatechars:200 }}</span>{% endif %}{% else %}{% translate "none yet" %}{% endif %}
+            </div>
+            <div id="test-{{ t.row.pk }}" class="mt-2"></div>
+        </div>
+        {% if can_edit %}
+        <div class="d-flex flex-wrap gap-2">
+            <form method="post" action="{% url 'veltrix:notification-test' t.row.pk %}" hx-post="{% url 'veltrix:notification-test' t.row.pk %}" hx-target="#test-{{ t.row.pk }}" hx-disabled-elt="find button">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">{% translate "Send test" %}</button></form>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'veltrix:notification-target-edit' t.row.pk %}">{% translate "Change" context "button" %}</a>
+            <form method="post" action="{% url 'veltrix:notification-target-delete' t.row.pk %}" hx-post="{% url 'veltrix:notification-target-delete' t.row.pk %}" hx-confirm="{% blocktranslate with name=t.row.name %}Remove “{{ name }}”? Nothing more will be sent to it.{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">{% translate "Remove" %}</button></form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">{% translate "No destination yet: add one to receive the reports." %}</div>
+{% endfor %}
+
+{% if can_edit %}<a class="btn btn-primary" href="{% url 'veltrix:notification-target-create' %}">{% translate "Add a destination" %}</a>{% endif %}
+{% endblock %}

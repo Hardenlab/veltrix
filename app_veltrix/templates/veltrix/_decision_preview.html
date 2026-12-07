@@ -1,0 +1,21 @@
+{% load i18n %}{% load veltrix_ui %}
+{% if preview %}
+<div class="card-header">{% blocktranslate count n=preview|length %}Covers {{ n }} vulnerability of the last check{% plural %}Covers {{ n }} vulnerabilities of the last check{% endblocktranslate %}</div>
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead><tr><th>{% translate "CVE" %}</th><th>{% translate "Image" %}</th><th>{% translate "Severity" %}</th><th>{% translate "Current state" %}</th></tr></thead>
+    <tbody>
+    {% for f in preview %}
+    <tr>
+        <td class="mono">{{ f.vulnerability.cve }}{% if f.kev %} {% kev_badge %}{% endif %}</td>
+        <td class="mono small">{{ f.image_tag }}</td>
+        <td>{% severity_badge f.severity %}</td>
+        <td>{% status_badge f.status %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="card-body text-muted">{% translate "No vulnerability of the last check matches (KEVs are never covered by *)." %}</div>
+{% endif %}

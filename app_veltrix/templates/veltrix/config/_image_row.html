@@ -1,0 +1,20 @@
+{% load i18n %}<li class="list-group-item d-flex flex-column flex-md-row gap-2 align-items-md-center">
+    <div class="flex-grow-1 text-break">
+        <div><span class="mono">{{ row.key }} <span class="text-muted">:{{ row.tags|join:", :" }}</span></span>{% if row.own_build %} <span class="badge text-bg-secondary fw-normal">{% translate "base of a self-built image" %}</span>{% endif %}</div>
+        <div class="small text-muted">{{ row.containers|join:", " }}</div>
+    </div>
+    {% if row.versioned %}
+    <form method="post" action="{% url 'veltrix:image' %}" class="d-flex align-items-center gap-2 flex-shrink-0"{% if can_edit %} hx-post="{% url 'veltrix:image' %}" hx-trigger="change" hx-target="closest li" hx-swap="outerHTML"{% endif %}>
+        {% csrf_token %}<input type="hidden" name="image" value="{{ row.key }}">
+        <label class="visually-hidden" for="versions-{{ row.key|slugify }}">{% translate "New versions" %}</label>
+        <select class="form-select form-select-sm" name="versions" id="versions-{{ row.key|slugify }}"{% if not can_edit %} disabled{% endif %}>
+            <option value="all"{% if not row.same_major %} selected{% endif %}>{% translate "All new versions" %}</option>
+            <option value="same-major"{% if row.same_major %} selected{% endif %}>{% blocktranslate with majors=row.majors|join:".x, " %}Only within the current major ({{ majors }}.x){% endblocktranslate %}</option>
+        </select>
+        {% if row.saved %}<span class="small text-success text-nowrap">{% translate "Saved" %} ✓</span>{% endif %}
+        {% if can_edit %}<noscript><button type="submit" class="btn btn-sm btn-primary">{% translate "Save" %}</button></noscript>{% endif %}
+    </form>
+    {% else %}
+    <div class="small text-muted flex-shrink-0">{% translate "Tag without a version: you are told when it is republished." %}</div>
+    {% endif %}
+</li>

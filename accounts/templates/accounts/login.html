@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}{% load static %}
+{% load crispy_forms_tags %}
+
+{% block html_attrs %} data-theme-lock="dark"{% endblock %}
+{% block title %}{% translate "Login" %} — {{ site_title }}{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+    <aside class="auth-aside">
+        <div class="auth-brand">
+            <span class="name">{{ site_title }}</span>
+        </div>
+        <div class="auth-aside-body">
+            <img class="auth-mascot" src="{% static 'img/logo-dark.png' %}" width="168" height="168" alt="{% translate "Veltrix logo: a corgi detective with a magnifying glass" %}">
+            <span class="auth-aside-eyebrow">{% translate "Self-hosted server" %}</span>
+            <h1>{% translate "Vulnerabilities, decisions and checks of the server." %}</h1>
+            <p>{% translate "Access with password and authenticator code." %}</p>
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-card">
+            {% if code_step %}
+            <h2>{% translate "Verification code" %}</h2>
+            <p class="sub">{% blocktranslate with user=request.user.get_username %}Hello {{ user }}: enter the 6-digit code of the authenticator app.{% endblocktranslate %}</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-primary w-100 auth-submit">{% translate "Log in" %}</button>
+            </form>
+            <form method="post" action="{% url 'accounts:logout' %}" class="mt-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link w-100">{% translate "Log in as another user" %}</button>
+            </form>
+            {% else %}
+            <h2>{% translate "Login" %}</h2>
+            <p class="sub">{% translate "Log in to continue." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-primary w-100 auth-submit">{% translate "Continue" %}</button>
+            </form>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}

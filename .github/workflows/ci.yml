@@ -1,0 +1,86 @@
+# Every push and pull request, and once a week (new advisories can fail an unchanged tree):
+#   checks  scripts/check.sh: pip-audit, bandit, ruff, collector tests, npm audit, gitleaks (whole history)
+#   image   the image build with every security gate of the Dockerfile, then the app's tests inside that image
+#   install setup.sh from scratch on a plain Ubuntu machine (x86-64, and ARM once public), as a user would run it
+# The image is not published. Actions are pinned by commit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks reads the whole history
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      # The private-word check of check.sh needs a list kept outside the repository: skipped here.
+      - run: scripts/check.sh
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      APP_VERSION: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/ci-env.sh
+      - name: Build (npm audit, pip-audit, bandit, ruff, translations, Syft + Grype)
+        run: docker compose build --build-arg APT_REFRESH="$(date +%F)" web
+      - run: deploy/volumes.sh
+      - run: docker compose up -d --wait db redis
+      - name: Tests in the image
+        run: docker compose run --rm --no-deps web python manage.py test --noinput
+      - if: always()
+        run: docker compose down -v
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        # GitHub's ARM runners are free for public repositories only: arm64 runs once the repository is public.
+        runner: ${{ fromJSON(github.event.repository.private && '["ubuntu-24.04"]' || '["ubuntu-24.04", "ubuntu-24.04-arm"]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup.sh, as on a plain Docker host
+        run: sudo ./setup.sh --yes --no-admin --address 127.0.0.1
+      # The SBOM index comes with the first check, not yet: only the inventory is read here.
+      - name: The site answers, the collector wrote an inventory, the services are healthy
+        run: |
+          curl -kfsS -o /dev/null https://127.0.0.1:8743/accounts/login/
+          sudo test -s /var/lib/veltrix/inventory/inventory.json
+          sudo docker compose exec -T web python manage.py shell -c \
+            "from app_veltrix.services.inventory import load_inventory as l; i = l(); print(len(i.guests[0].containers), 'containers')"
+          if sudo docker compose ps --format '{{.Service}}: {{.Status}}' | grep -v '(healthy)'; then exit 1; fi
+      - name: Running it again changes nothing that was set
+        run: |
+          sum=$(sudo sha256sum .env)
+          sudo ./setup.sh --yes --no-admin
+          [ "$(sudo sha256sum .env)" = "$sum" ]
+      - if: failure()
+        run: sudo journalctl -u veltrix-collector --no-pager -n 50; sudo docker compose logs --tail 50

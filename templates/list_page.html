@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load crispy_forms_tags django_tables2 static %}
+
+{% block title %}{{ page_title }} — {{ site_title }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'django_tables2/bootstrap.css' %}">
+{% endblock %}
+
+{% block crumbs %}
+<span class="crumb-item">{{ site_title }}</span>
+<span class="crumb-item current">{{ page_title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{% translate "List" %}</span>
+        <h1 class="page-title">{{ page_title }}</h1>
+        {% block page_sub %}{% endblock %}
+    </div>
+    {% block page_actions %}{% endblock %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get">
+            {% block filter_hidden %}{% endblock %}
+            <div class="filter-grid">{{ filter.form|crispy }}</div>
+            <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
+            <a href="?{% block reset_query %}{% endblock %}" class="btn btn-outline-secondary">{% translate "Reset" %}</a>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body px-2">
+        {% render_table table %}
+    </div>
+</div>
+{% block after_table %}{% endblock %}
+{% endblock %}
+
+{% block extra_js %}{{ filter.form.media.js }}{% endblock %}

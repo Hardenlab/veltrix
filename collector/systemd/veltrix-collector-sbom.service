@@ -1,0 +1,10 @@
+[Unit]
+Description=veltrix collector: SBOMs of the images in use (on request of the app)
+After=veltrix-collector.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/local/sbin/veltrix-collector collect
+ExecStart=/usr/local/sbin/veltrix-collector sbom
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,24 @@
+{% load i18n %}{% load email_styles %}{% site_config as config %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}"><body style="margin:0;padding:0;background:#f3f4f6">
+{# Email HTML of the version check: new versions of internet-exposed images, sent at once. Inline styles only. #}
+<div style="max-width:760px;margin:0 auto;background:#ffffff;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;font-size:14px">
+<div style="background:#111827;color:#f9fafb;padding:14px 18px">
+  <div style="font-size:12px;color:#9ca3af">{{ config.title }} · {% translate "versions" %}</div>
+  <div style="font-size:18px;font-weight:700">{% translate "New versions of images exposed to the internet" %}</div>
+</div>
+<div style="padding:16px 18px 18px">
+
+{% tone_box "warn" %}
+  <div style="font-size:15px;font-weight:700;margin-bottom:2px">{% tone_icon "warn" %} {% translate "To assess at once" %}</div>
+  <div style="font-size:12px;color:#4b5563">{{ now|date:"SHORT_DATETIME_FORMAT" }} · {% translate "read the release notes before updating; self-built images are rebuilt only after a decision" %}</div>
+</div>
+
+{% include "emails/_image_updates.html" %}
+
+{% if site %}
+<p style="margin:18px 0 0"><a href="{{ site }}{% url 'veltrix:versions' %}" style="display:inline-block;padding:8px 14px;border-radius:6px;background:#111827;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600">{% translate "Open the versions" %}</a></p>
+{% endif %}
+
+<p style="margin-top:24px;color:#6b7280;font-size:11px;line-height:1.5">{% blocktranslate with n=config.versions_every_hours %}Version check every {{ n }} hours on the registries of the images in use. The LAN-only images are in the morning report.{% endblocktranslate %}<br>{{ config.title }}</p>
+</div></div>
+</body></html>

@@ -1,0 +1,15 @@
+{% load i18n %}{% load email_styles %}{# Table of ImageUpdate rows (`updates`), shared by the versions email and the morning report. #}
+<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;margin:6px 0 14px">
+  <tr>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "In use" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Available" %}</th>
+    <th style="padding:6px 8px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em">{% translate "Where" %}</th>
+  </tr>
+  {% for u in updates %}
+  <tr>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px;font-family:monospace">{{ u.reference }}{% if not u.reported_at %} {% translate "new" as new_label %}{% badge new_label "#7c3a0a" "#fde4c8" %}{% endif %}</td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px"><span style="font-family:monospace;font-weight:600">{{ u.available_label }}</span><br><span style="color:#6b7280;font-size:12px">{{ u.action }}</span></td>
+    <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:13px">{% level_badge u.level %}<br><span style="color:#6b7280;font-size:12px">{{ u.containers }}</span></td>
+  </tr>
+  {% endfor %}
+</table>

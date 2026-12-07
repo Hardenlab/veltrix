@@ -1,0 +1,1 @@
+{% load i18n %}{% with date=d.created_at|date:"SHORT_DATE_FORMAT" %}{% if d.created_by %}{% blocktranslate with user=d.created_by %}Declared by {{ user }} on {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate %}Declared on {{ date }}.{% endblocktranslate %}{% endif %}{% endwith %}

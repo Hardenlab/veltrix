@@ -1,0 +1,27 @@
+# Development overlay (enabled through COMPOSE_FILE in .env, see .env.example): code bind-mounted with reload,
+# database reachable from the PC on port 5434, Caddy on https://localhost:8443. Same image as production: the build
+# runs every security check here too.
+services:
+  web:
+    environment:
+      DJANGO_RELOAD: "1"
+    volumes:
+      - .:/app
+      - staticfiles:/app/staticfiles
+      - ./dev-data/inventory:/inventory:ro
+
+  worker:
+    volumes:
+      - .:/app
+      # A copy of an inventory and Grype results (gitignored, see readmes/development.md).
+      - ./dev-data/inventory:/inventory:ro
+      - ./dev-data/grype:/data/grype
+      - ./dev-data/requests:/run/veltrix-requests
+
+  beat:
+    volumes:
+      - .:/app
+
+  db:
+    ports:
+      - "${DEV_DB_PORT:-5434}:5432"

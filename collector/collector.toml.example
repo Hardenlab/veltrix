@@ -1,0 +1,33 @@
+# Veltrix collector settings (/etc/veltrix/collector.toml). They live on the host: the app can't change them.
+
+# How guests are found: "host" (Docker installed on this machine) or "proxmox" (VMs and LXC containers of this
+# Proxmox VE node).
+provider = "@PROVIDER@"
+
+# Where the inventory goes: mount this directory read-only into the app's worker.
+output = "/var/lib/veltrix/inventory"
+# Image archives while their SBOM is made (deleted right after; needs room for the largest image).
+work = "/var/lib/veltrix/work"
+syft = "/usr/local/lib/veltrix-collector/syft"
+
+[proxmox]
+# VMs carrying this Proxmox tag are entered through the QEMU guest agent (and need collector/vm/ set up).
+# LXC containers are always entered when running.
+vm_tag = "veltrix"
+vm_ssh_key = "/root/.ssh/veltrix-vm"
+vm_ssh_user = "veltrix"
+# Address to reach a VM when its first IPv4 address isn't the right one:
+# vm_ssh_hosts = { vm120 = "10.0.0.20" }
+
+[sbom]
+memory_max = "4G"
+timeout_minutes = 30
+
+[key_exchange]
+# Whether TLS (the ports containers publish) and SSH (port 22 of each guest) agree on their keys with a
+# post-quantum hybrid (ML-KEM), measured from this host once a day. TLS needs OpenSSL 3.5 or later here.
+enabled = true
+max_age_hours = 24
+timeout_seconds = 5
+# TLS servers that answer only to a name (a reverse proxy): the name to ask for, by "guest:port".
+# server_names = { "vm120:443" = "cloud.example.org" }

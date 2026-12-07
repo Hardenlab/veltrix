@@ -1,0 +1,9 @@
+[Unit]
+Description=veltrix collector: one inventory round
+After=network-online.target docker.service pve-cluster.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veltrix-collector collect
+Nice=10

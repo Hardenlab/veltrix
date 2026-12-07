@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Rules" %} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item"><a href="{% url 'veltrix:config' %}">{% translate "Configuration" %}</a></span><span class="crumb-item current">{% translate "Rules" %}</span>{% endblock %}
+
+{% block content %}
+{% translate "Good practices checked on every container, every night: the morning report lists the containers that don't follow them." as sub %}
+{% include "veltrix/config/_head.html" with title=_("Rules") sub=sub %}
+{% include "veltrix/config/_tabs.html" %}
+
+<p class="text-muted">{% translate "They are all on to start with. Turn off a rule that doesn't fit your setup: the report will say it is off, so nothing is skipped without anyone knowing. For a single container that has a good reason, add an exception instead." %}</p>
+
+{% for card in cards %}
+{% include "veltrix/config/_rule_card.html" %}
+{% endfor %}
+{% endblock %}

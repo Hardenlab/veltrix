@@ -1,0 +1,11 @@
+{% load i18n %}{% load crispy_forms_tags %}<form method="post" action="{{ card_url }}" hx-post="{{ card_url }}" hx-target="#guest-{{ card.guest.id }}" hx-swap="outerHTML" class="border rounded p-2 mt-2 bg-body-tertiary">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{{ action }}">
+    <input type="hidden" name="key" value="{{ key }}">
+    <input type="hidden" name="filter" value="{{ filter }}">
+    {% if action == "exception" %}<p class="small text-muted mb-2">{% if key %}{% blocktranslate with name=key %}Only for {{ name }}.{% endblocktranslate %}{% else %}{% translate "For every container of this guest, including those that appear later." %}{% endif %}</p>{% endif %}
+    {% for e in card.form.non_field_errors %}<div class="small text-danger mb-2">{{ e }}</div>{% endfor %}
+    {{ card.form|crispy }}
+    <button type="submit" class="btn btn-sm btn-primary">{% translate "Save" %}</button>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'veltrix:services' %}{% if filter %}?filter={{ filter }}{% endif %}#guest-{{ card.guest.id }}" hx-get="{{ card_url }}?filter={{ filter }}&amp;key={{ key|urlencode }}" hx-target="#guest-{{ card.guest.id }}" hx-swap="outerHTML">{% translate "Cancel" %}</a>
+</form>

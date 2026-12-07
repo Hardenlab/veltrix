@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check" %} — {{ site_title }}{% endblock %}
+
+{% block crumbs %}
+<span class="crumb-item"><a href="{{ back_url }}">{% translate "Checks" %}</a></span>
+<span class="crumb-item current">{{ scan }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{% translate "Check" %}{% if scan.baseline %} · {% translate "starting point" %}{% endif %}</span>
+        <h1 class="page-title">{{ scan }}</h1>
+        <p class="page-sub">{% translate "Duration:" %} {% if scan.finished_at %}{{ scan.started_at|timesince:scan.finished_at }}{% else %}{% translate "running or interrupted" %}{% endif %} · {% translate "notification" %} {% if scan.notified %}{% translate "sent" %}{% else %}{% translate "not sent" %}{% endif %}</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">&larr; {% translate "Checks" %}</a>
+        <a href="{% url 'veltrix:vulnerabilities' %}?scan={{ scan.pk }}" class="btn btn-outline-primary">{% translate "Vulnerabilities of this check" %}</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    {% for status, n in tiles %}
+    <a class="stat" href="{% url 'veltrix:vulnerabilities' %}?scan={{ scan.pk }}&status={{ status.value }}">
+        <div class="stat-value">{{ n }}</div>
+        <div class="stat-label">{{ status.label }}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">{% translate "Errors of the check" %}</div>
+            {% if scan.errors %}
+            <ul class="list-group list-group-flush">{% for e in scan.errors %}<li class="list-group-item small">{{ e }}</li>{% endfor %}</ul>
+            {% else %}<div class="card-body text-muted">{% translate "No errors." %}</div>{% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">{% translate "Notifications" %}</div>
+            {% if notifications %}
+            <ul class="list-group list-group-flush">{% for e in notifications %}<li class="list-group-item"><a href="{% url 'veltrix:notification' e.pk %}">{{ e.subject }}</a>{% if not e.sent %} <span class="badge text-bg-danger">{% translate "not sent" %}</span>{% endif %}</li>{% endfor %}</ul>
+            {% else %}<div class="card-body text-muted">{% translate "No notification for this check." %}</div>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

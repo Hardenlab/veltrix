@@ -1,0 +1,30 @@
+{% load i18n %}{% with s=card.setting form=card.form %}<div class="card mb-3" id="rule-{{ s.rule.key }}">
+<form method="post" action="{% url 'veltrix:rule' s.rule.key %}"{% if can_edit %} hx-post="{% url 'veltrix:rule' s.rule.key %}" hx-trigger="change" hx-target="#rule-{{ s.rule.key }}" hx-swap="outerHTML"{% endif %}>
+    {% csrf_token %}
+    <fieldset class="card-body d-flex gap-3 align-items-start"{% if not can_edit %} disabled{% endif %}>
+        <div class="form-check form-switch mt-1">{{ form.enabled }}<label class="visually-hidden" for="{{ form.enabled.id_for_label }}">{{ form.enabled.label }}</label></div>
+        <div class="flex-grow-1">
+            <div class="fw-semibold">{{ s.rule.title }}{% if not s.enabled %} <span class="badge text-bg-secondary">{% translate "off" context "rule" %}</span>{% endif %}</div>
+            <div class="small text-muted">{{ s.rule.why }}</div>
+            {% if not s.enabled and s.row %}<div class="small text-warning mt-1">{% if s.row.updated_by %}{% blocktranslate with user=s.row.updated_by date=s.row.updated_at|date:"SHORT_DATE_FORMAT" %}Turned off by {{ user }} on {{ date }}: the report says so.{% endblocktranslate %}{% else %}{% blocktranslate with date=s.row.updated_at|date:"SHORT_DATE_FORMAT" %}Turned off on {{ date }}: the report says so.{% endblocktranslate %}{% endif %}</div>{% endif %}
+            {% for f in form.param_fields %}
+            <div class="mt-2{% if not s.enabled %} opacity-50{% endif %}">
+                {% if f.field.choices %}
+                <div class="small">{{ f.label }}</div>
+                {% for box in f %}<div class="form-check form-check-inline">{{ box.tag }}<label class="form-check-label mono small" for="{{ box.id_for_label }}">{{ box.choice_label }}</label></div>{% endfor %}
+                {% else %}
+                <div class="form-check">{{ f }}<label class="form-check-label small" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+                {% endif %}
+                {% if f.help_text %}<div class="small text-muted">{{ f.help_text }}</div>{% endif %}
+                {% for e in f.errors %}<div class="small text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            {% for e in form.non_field_errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="text-nowrap small">
+            {% if card.saved %}<span class="text-success">{% translate "Saved" %} ✓</span>{% endif %}
+            {% if can_edit %}<noscript><button type="submit" class="btn btn-sm btn-primary">{% translate "Save" %}</button></noscript>{% endif %}
+        </div>
+    </fieldset>
+</form>
+</div>{% endwith %}

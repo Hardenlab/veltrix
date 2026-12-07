@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Configuration" %} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item current">{% translate "Configuration" %}</span>{% endblock %}
+
+{% block content %}
+{% include "veltrix/config/_head.html" with title=_("General") sub=_("The name of the site, what to report and when the checks run. Each card is saved on its own.") %}
+{% include "veltrix/config/_tabs.html" %}
+{% for card in cards %}{% include "veltrix/config/_site_block.html" %}{% endfor %}
+<div class="card mb-4" id="backup">
+    <div class="card-header"><span class="fw-semibold">{% translate "Backup of the configuration" %}</span> <span class="small text-muted ms-2">{% translate "Everything on these pages in one file, without the notification passwords." %}</span></div>
+    <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+        <a href="{% url 'veltrix:config-export' %}" class="btn btn-sm btn-outline-secondary">{% translate "Download (YAML)" %}</a>
+        {% if can_edit %}<a href="{% url 'veltrix:config-import' %}" class="btn btn-sm btn-outline-secondary">{% translate "Restore from a file" %}</a>{% endif %}
+        <a href="{% url 'veltrix:config-history' %}" class="small ms-auto">{% translate "Log of the changes" %}</a>
+    </div>
+</div>
+{% endblock %}

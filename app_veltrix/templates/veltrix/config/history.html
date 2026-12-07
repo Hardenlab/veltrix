@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Configuration history" %} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item"><a href="{% url 'veltrix:config' %}">{% translate "Configuration" %}</a></span><span class="crumb-item current">{% translate "Log of the changes" %}</span>{% endblock %}
+
+{% block content %}
+{% include "veltrix/config/_head.html" with title=_("Log of the changes") sub=_("Every change of the configuration: who, when, before and after.") %}
+{% include "veltrix/config/_tabs.html" %}
+<div class="card mb-4">
+    <div class="table-responsive">
+    <table class="table table-sm mb-0 align-middle">
+        <thead><tr><th>{% translate "When" %}</th><th>{% translate "Who" %}</th><th>{% translate "Area" %}</th><th>{% translate "Modification" %}</th><th>{% translate "Before" %}</th><th>{% translate "After" %}</th></tr></thead>
+        <tbody>
+        {% for c in object_list %}
+        <tr>
+            <td class="small text-nowrap">{{ c.changed_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td class="small">{{ c.changed_by|default:"-" }}</td>
+            <td class="small">{{ c.get_area_display }}</td>
+            <td class="small">{{ c.summary }}</td>
+            <td class="small mono text-muted">{{ c.before|default_if_none:"" }}</td>
+            <td class="small mono">{{ c.after|default_if_none:"" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted">{% translate "No changes." %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% if is_paginated %}<p class="small text-muted">{% blocktranslate with number=page_obj.number pages=page_obj.paginator.num_pages %}Page {{ number }} of {{ pages }}{% endblocktranslate %}{% if page_obj.has_next %} · <a href="?page={{ page_obj.next_page_number }}">{% translate "older" %}</a>{% endif %}</p>{% endif %}
+{% endblock %}

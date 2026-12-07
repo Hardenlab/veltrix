@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n %}{% load veltrix_ui %}
+
+{% block title %}{% translate "Services" %} — {{ site_title }}{% endblock %}
+{% block crumbs %}<span class="crumb-item"><a href="{% url 'veltrix:config' %}">{% translate "Configuration" %}</a></span><span class="crumb-item current">{% translate "Services" %}</span>{% endblock %}
+
+{% block content %}
+{% translate "Every container of the server, guest by guest: how it is reached from the internet, the rules it meets, its exceptions." as sub %}
+{% include "veltrix/config/_head.html" with title=_("Services") sub=sub %}
+{% include "veltrix/config/_tabs.html" %}
+
+<details class="mb-3">
+    <summary class="text-muted">{% translate "How the exposure works" %}</summary>
+    <div class="mt-2">
+        <p class="small text-muted mb-2">{% translate "A vulnerability reachable from the internet is more urgent than one reachable only from your local network. For each guest, say whether the internet reaches it, and through which containers; if you say nothing, every container counts as exposed: the report stays correct, only less precise." %}</p>
+        <ul class="list-unstyled small mb-0">
+            <li class="mb-1">{% level_badge 0 %} {% translate "Reachable from the internet: through a port forwarded by the router, or a reverse proxy that publishes it." %}</li>
+            <li class="mb-1">{% level_badge 1 %} {% translate "On a guest the internet reaches, but not published itself: reachable by whoever breaks into the containers that are. Veltrix works it out by itself." %}</li>
+            <li class="mb-1">{% level_badge 2 %} {% translate "Reachable only from your local network." %}</li>
+        </ul>
+    </div>
+</details>
+
+<details class="mb-3">
+    <summary class="text-muted">{% translate "How the post-quantum check works" %}</summary>
+    <div class="mt-2 small text-muted">
+        <p class="mb-2">{% translate "Traffic recorded today could be decrypted in a few years by a quantum computer, unless the keys were agreed with a post-quantum hybrid (ML-KEM, or sntrup for SSH). The collector checks it from the host once a day, like any client would:" %}</p>
+        <ul class="mb-2">
+            <li>{% translate "TLS on every port a container publishes: which group the server picks when offered X25519MLKEM768;" %}</li>
+            <li>{% translate "SSH on every running guest: which methods the server offers." %}</li>
+        </ul>
+        <p class="mb-2">{% translate "Classic key exchange only is a violation for what the internet reaches, and a warning on the local network. Ports that aren't TLS, or that the host can't reach, are listed but never judged. Under each result that isn't post-quantum, “How to fix it” says what to do." %}</p>
+        <p class="mb-0">{% translate "It takes both sides: the clients must speak it too. Current browsers do; for SSH, OpenSSH 9.0 or later on the computers you connect from." %}</p>
+    </div>
+</details>
+
+<ul class="nav nav-pills small mb-3 gap-1">
+    {% for value, label, n in filters %}
+    <li class="nav-item"><a class="nav-link py-1 px-2{% if value == filter %} active{% endif %}" href="{% url 'veltrix:services' %}{% if value %}?filter={{ value }}{% endif %}">{{ label }}{% if n is not None %} <span class="badge {% if value == filter %}text-bg-light{% else %}text-bg-secondary{% endif %}">{{ n }}</span>{% endif %}</a></li>
+    {% endfor %}
+</ul>
+
+{% if inventory_errors %}
+<div class="alert alert-warning"><strong>{% translate "Incomplete inventory:" %}</strong>
+    <ul class="mb-0">{% for e in inventory_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% include "veltrix/config/_services_summary.html" %}
+{% if overview.kex_missing %}
+<div class="alert alert-info small">
+    <strong>{% translate "Key exchange not measured." %}</strong>
+    {% include "veltrix/config/_hint.html" with hint=overview.kex_missing %}
+</div>
+{% endif %}
+
+{% for card in cards %}
+{% include "veltrix/config/_service_card.html" with oob=False %}
+{% empty %}
+{% if overview.cards %}<div class="alert alert-secondary">{% translate "No container matches this filter." %}</div>
+{% else %}<div class="alert alert-info">{% translate "No container in the inventory yet: the guests appear here after the collector's first round." %}</div>{% endif %}
+{% endfor %}
+
+{% if overview.empty and not filter %}
+<p class="small text-muted">{% translate "Without containers, nothing to declare:" %}
+{% for g in overview.empty %}<span class="mono">{{ g.id }}</span> {{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+
+{% if overview.stale and not filter %}
+<div class="card mb-4">
+    <div class="card-header">{% translate "Declarations for guests or containers no longer in the inventory" %}</div>
+    <ul class="list-group list-group-flush">
+        {% for d in overview.stale %}
+        <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+            <span class="mono small text-break">{{ d.guest }}{% if d.container %}/{{ d.container }}{% endif %}</span>
+            <span>{{ d.get_level_display }}{% if d.reason %} <span class="small text-muted">{{ d.reason }}</span>{% endif %}</span>
+            {% if can_edit %}<form class="ms-auto" method="post" action="{% url 'veltrix:exposure-revoke' d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">{% translate "Remove" %}</button></form>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    <div class="card-footer small text-muted">{% translate "Kept in case the guest or container comes back; remove them if it won't." %}</div>
+</div>
+{% endif %}
+{% endblock %}

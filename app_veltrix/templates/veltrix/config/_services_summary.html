@@ -1,0 +1,10 @@
+{% load i18n %}<div id="services-summary"{% if oob %} hx-swap-oob="true"{% endif %}>
+{% if overview.undeclared %}
+<div class="alert alert-warning">
+    <strong>{% blocktranslate count n=overview.undeclared %}{{ n }} container not declared.{% plural %}{{ n }} containers not declared.{% endblocktranslate %}</strong>
+    {% translate "They count as exposed to the internet: the report stays on the safe side, but it ranks their findings as the most urgent. Say below, guest by guest, whether the internet reaches it." %}
+</div>
+{% elif overview.cards %}
+<div class="alert alert-success">{% translate "Every container is declared." %}</div>
+{% endif %}
+</div>

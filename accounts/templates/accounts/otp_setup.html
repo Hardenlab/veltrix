@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% translate "Authenticator" %} — {{ site_title }}{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+    <main class="auth-main">
+        <div class="auth-card">
+            <h2>{% translate "Set up the authenticator" %}</h2>
+            <p class="sub">{% translate "Login needs a second factor. Scan the code with the authenticator app (e.g. Google Authenticator, Aegis), then enter the code it shows." %}</p>
+            <div class="otp-qr">{{ qr_svg }}</div>
+            <p class="sub">{% translate "If you can't scan it, enter this key by hand:" %}</p>
+            <p class="otp-secret">{{ secret }}</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-primary w-100 auth-submit">{% translate "Confirm" %}</button>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+# Build context: application code, lockfiles and Docker files. Secrets, local state and caches stay out.
+.env
+.env.*
+!.env.example
+.git/
+.venv/
+node_modules/
+build/
+staticfiles/
+**/__pycache__/
+**/*.pyc
+.ruff_cache/
+.claude/
+.vscode/
+dev-data/
+# The collector runs on the host, not in the app's image.
+collector/
+# compiled translations: scripts/messages.sh (dev), the image build (stage `messages`)
+*.mo

@@ -1,0 +1,61 @@
+[project]
+name = "veltrix"
+version = "0.1.0"
+description = "Vulnerabilities, compliance and new versions of the containers of a host: measured by a collector, decided by people"
+license = "MIT"
+requires-python = "==3.14.*"
+# Direct dependencies only (what the code imports), with `~=`: patch releases of the same series are accepted.
+# Exact versions and hashes of everything, indirect dependencies included, live in uv.lock.
+dependencies = [
+    "apprise~=1.13.1",
+    "celery[redis]~=5.7.0",
+    "crispy-bootstrap5~=2026.9",
+    "cryptography~=51.0.1",
+    "django~=6.1.4",
+    "django-axes~=9.1.0",
+    "django-crispy-forms~=2.7",
+    "django-environ~=0.14.0",
+    "django-filter~=26.2",
+    "django-htmx~=1.29.0",
+    "django-otp~=1.7.5",
+    "django-tables2~=3.0.1",
+    "gunicorn~=27.0.1",
+    "psycopg[binary]~=3.3.9",
+    "pydantic~=2.14.4",
+    "pyyaml~=6.0.4",
+    "qrcode~=8.2",
+    "redis~=8.2.0",
+]
+
+[dependency-groups]
+# Development and security checks only: never in the image (uv sync --no-dev). Pinned by uv.lock.
+dev = [
+    "bandit",
+    "pip-audit",
+    "ruff",
+]
+
+[tool.uv]
+# Not an installable package: uv only manages the environment.
+package = false
+
+[tool.bandit]
+# Application code only: tests and migrations are excluded (asserts and generated SQL are expected there).
+# Every finding is fixed or marked on its line with `# nosec Bxxx # reason`: no per-rule or per-folder exclusions.
+exclude_dirs = ["./tests", "./collector/tests", "*/migrations", ".venv", "node_modules", "staticfiles"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "C4", "RUF"]
+ignore = [
+    "S101",    # assert: only used in tests
+    "RUF012",  # mutable class attributes: Django declares them by design (Meta, ClassVar-less lists)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"config/settings/*" = ["F403", "F405"]

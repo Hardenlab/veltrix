@@ -1,0 +1,15 @@
+{% load i18n %}<details class="hint{% if not hint.fix %} hint-info{% endif %}">
+    <summary>{% if hint.fix %}{% translate "How to fix it" %}{% else %}{% translate "What it means" %}{% endif %}<span class="hint-title"> · {{ hint.title }}</span></summary>
+    <div class="hint-body">
+        <p>{{ hint.text }}</p>
+        {% if hint.steps %}<ol>{% for step in hint.steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
+        {% if hint.code %}
+        {% if hint.code_label %}<div class="hint-label">{{ hint.code_label }}</div>{% endif %}
+        <div class="code-block">
+            <pre><code>{{ hint.code }}</code></pre>
+            <button type="button" class="btn btn-sm btn-outline-secondary code-copy" data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button>
+        </div>
+        {% endif %}
+        {% if hint.after %}<p class="mb-0">{{ hint.after }}</p>{% endif %}
+    </div>
+</details>

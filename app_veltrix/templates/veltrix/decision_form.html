@@ -1,0 +1,16 @@
+{% extends "form_page.html" %}
+{% load i18n %}
+
+{% block before_form %}
+{% if form.is_bulk %}
+<div class="alert alert-info">{% blocktranslate count n=preview_pairs|length %}One decision for the selected vulnerability.{% plural %}One decision for each of the {{ n }} selected vulnerabilities.{% endblocktranslate %}</div>
+{% endif %}
+{% endblock %}
+
+{% block submit_label %}{% translate "Record the decision" %}{% endblock %}
+
+{% block after_form %}
+<div class="card mt-4" id="decision-preview">
+    {% include "veltrix/_decision_preview.html" %}
+</div>
+{% endblock %}
