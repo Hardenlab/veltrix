@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.14.*"
 
 [[package]]
@@ -25,7 +25,7 @@ wheels = [
 
 [[package]]
 name = "apprise"
-version = "1.13.1"
+version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -35,10 +35,11 @@ dependencies = [
     { name = "requests" },
     { name = "requests-oauthlib" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
+    { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/81/44/5965c245998c72022297e2b515d9594281a97ed1442b3fa022c2c2324102/apprise-1.13.1.tar.gz", hash = "sha256:e7689dda71aaf739244d6c8690de13cb1361b8d0a79980fb48bb397455ca0bdd", size = 2520230, upload-time = "2026-08-31T02:12:01.472Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0e/2d/f30dc3f4cffc386344c6d0aa84068d2638badbbc503dd45b2b38b013818b/apprise-2.3.0.tar.gz", hash = "sha256:359b37320cb7cd169a57a475346bfeaccdb5074b307c6abaa3af7b62790b1b52", size = 3746950, upload-time = "2026-11-20T18:56:50.039Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/45/7d/6852bd3fc2eb48fa432cb22f5df11d1c902137dcecab93e0d8319b8c8e16/apprise-1.13.1-py3-none-any.whl", hash = "sha256:2ded6d00562dd2ae9eb6f1e6cc8d3fb66e06f7ede6efac0ad029031b633780f4", size = 1826431, upload-time = "2026-08-31T02:11:58.263Z" },
+    { url = "https://files.pythonhosted.org/packages/70/83/faa409e87bd3d86ba57588b4952636aa759fb05bcbd5a9fb47f3a7bf8ca0/apprise-2.3.0-py3-none-any.whl", hash = "sha256:48988cec2fbcead2ada2cdbce01de62703324c79c1d163433b9902616f2f409e", size = 2755686, upload-time = "2026-11-20T18:56:47.902Z" },
 ]
 
 [[package]]
@@ -466,14 +467,14 @@ wheels = [
 
 [[package]]
 name = "django-otp"
-version = "1.7.5"
+version = "1.7.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d0/e9/db4349d7a866e6d5153b31fa740b17f5893723715edf7d1673615d9f462c/django_otp-1.7.5.tar.gz", hash = "sha256:7f554d21dcd035550c3b8e3f154b1f422fee71fdc75c8a3bf96e42a2ea6dafcc", size = 79637, upload-time = "2026-10-16T14:48:48.98Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6c/f0/ee8f799266aebb15766aa5036ceb4127dbb2c2cfb283bdb0547439f1e191/django_otp-1.7.6.tar.gz", hash = "sha256:58d13cdea0a79df8f920771d85edddcfd25edcf2bad7f4c49e60aafe35a9ba6d", size = 79706, upload-time = "2026-12-04T17:54:19.923Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/bc/bda771669006e7e112bed31a330636ff0b3c3407b053c10c492368c35f6f/django_otp-1.7.5-py3-none-any.whl", hash = "sha256:475d4111e07d61616996f098d08d29884da6397273a11f53c1b8e8c75d27e1dc", size = 73805, upload-time = "2026-10-16T14:48:47.793Z" },
+    { url = "https://files.pythonhosted.org/packages/56/86/6e456a2a985ab8cf44a933c5affedc6c291494c5ce89ee09ac0328043560/django_otp-1.7.6-py3-none-any.whl", hash = "sha256:2a618765a6f3cae2afd697e94ec41037b479332eec2f3a3b7d89a5f1e3f6210c", size = 73696, upload-time = "2026-12-04T17:54:18.848Z" },
 ]
 
 [[package]]
@@ -968,67 +969,6 @@ wheels = [
 ]
 
 [[package]]
-name = "veltrix"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "apprise" },
-    { name = "celery", extra = ["redis"] },
-    { name = "crispy-bootstrap5" },
-    { name = "cryptography" },
-    { name = "django" },
-    { name = "django-axes" },
-    { name = "django-crispy-forms" },
-    { name = "django-environ" },
-    { name = "django-filter" },
-    { name = "django-htmx" },
-    { name = "django-otp" },
-    { name = "django-tables2" },
-    { name = "gunicorn" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "pydantic" },
-    { name = "pyyaml" },
-    { name = "qrcode" },
-    { name = "redis" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "bandit" },
-    { name = "pip-audit" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "apprise", specifier = "~=1.13.1" },
-    { name = "celery", extras = ["redis"], specifier = "~=5.7.0" },
-    { name = "crispy-bootstrap5", specifier = "~=2026.9" },
-    { name = "cryptography", specifier = "~=51.0.1" },
-    { name = "django", specifier = "~=6.1.4" },
-    { name = "django-axes", specifier = "~=9.1.0" },
-    { name = "django-crispy-forms", specifier = "~=2.7" },
-    { name = "django-environ", specifier = "~=0.14.0" },
-    { name = "django-filter", specifier = "~=26.2" },
-    { name = "django-htmx", specifier = "~=1.29.0" },
-    { name = "django-otp", specifier = "~=1.7.5" },
-    { name = "django-tables2", specifier = "~=3.0.1" },
-    { name = "gunicorn", specifier = "~=27.0.1" },
-    { name = "psycopg", extras = ["binary"], specifier = "~=3.3.9" },
-    { name = "pydantic", specifier = "~=2.14.4" },
-    { name = "pyyaml", specifier = "~=6.0.4" },
-    { name = "qrcode", specifier = "~=8.2" },
-    { name = "redis", specifier = "~=8.2.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "bandit" },
-    { name = "pip-audit" },
-    { name = "ruff" },
-]
-
-[[package]]
 name = "six"
 version = "1.17.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1149,6 +1089,67 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "veltrix"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "apprise" },
+    { name = "celery", extra = ["redis"] },
+    { name = "crispy-bootstrap5" },
+    { name = "cryptography" },
+    { name = "django" },
+    { name = "django-axes" },
+    { name = "django-crispy-forms" },
+    { name = "django-environ" },
+    { name = "django-filter" },
+    { name = "django-htmx" },
+    { name = "django-otp" },
+    { name = "django-tables2" },
+    { name = "gunicorn" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "qrcode" },
+    { name = "redis" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "bandit" },
+    { name = "pip-audit" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "apprise", specifier = ">=1.13.1,<2.4.0" },
+    { name = "celery", extras = ["redis"], specifier = "~=5.7.0" },
+    { name = "crispy-bootstrap5", specifier = "~=2026.9" },
+    { name = "cryptography", specifier = "~=51.0.1" },
+    { name = "django", specifier = "~=6.1.4" },
+    { name = "django-axes", specifier = "~=9.1.0" },
+    { name = "django-crispy-forms", specifier = "~=2.7" },
+    { name = "django-environ", specifier = "~=0.14.0" },
+    { name = "django-filter", specifier = "~=26.2" },
+    { name = "django-htmx", specifier = "~=1.29.0" },
+    { name = "django-otp", specifier = "~=1.7.5" },
+    { name = "django-tables2", specifier = "~=3.0.1" },
+    { name = "gunicorn", specifier = "~=27.0.1" },
+    { name = "psycopg", extras = ["binary"], specifier = "~=3.3.9" },
+    { name = "pydantic", specifier = "~=2.14.4" },
+    { name = "pyyaml", specifier = "~=6.0.4" },
+    { name = "qrcode", specifier = "~=8.2" },
+    { name = "redis", specifier = "~=8.2.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "bandit" },
+    { name = "pip-audit" },
+    { name = "ruff" },
 ]
 
 [[package]]
