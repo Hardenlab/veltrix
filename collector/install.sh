@@ -17,8 +17,8 @@ SYFT_VERSION=1.57.2
 SYFT_SHA256_amd64=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
 SYFT_SHA256_arm64=8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6
 # sbom-enrich (https://github.com/Hardenlab/sbom-enrich): pure Python, one wheel for every architecture
-SBOM_ENRICH_VERSION=0.3.0
-SBOM_ENRICH_SHA256=85bbfa58a4a8ae73eb54d86cfc04f529c9c7b6b6bc9e796f1dea17016fd086d2
+SBOM_ENRICH_VERSION=0.3.1
+SBOM_ENRICH_SHA256=6ac3df393c3b9a12701ef4d858b25d7d77cdac90100546ebbe23374e75546c96
 
 LIB=/usr/local/lib/veltrix-collector
 BIN=/usr/local/sbin/veltrix-collector

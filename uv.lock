@@ -970,10 +970,10 @@ wheels = [
 
 [[package]]
 name = "sbom-enrich"
-version = "0.3.0"
-source = { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.0/sbom_enrich-0.3.0-py3-none-any.whl" }
+version = "0.3.1"
+source = { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.1/sbom_enrich-0.3.1-py3-none-any.whl" }
 wheels = [
-    { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.0/sbom_enrich-0.3.0-py3-none-any.whl", hash = "sha256:85bbfa58a4a8ae73eb54d86cfc04f529c9c7b6b6bc9e796f1dea17016fd086d2" },
+    { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.1/sbom_enrich-0.3.1-py3-none-any.whl", hash = "sha256:6ac3df393c3b9a12701ef4d858b25d7d77cdac90100546ebbe23374e75546c96" },
 ]
 
 [[package]]
@@ -1152,7 +1152,7 @@ requires-dist = [
     { name = "pyyaml", specifier = "~=6.0.4" },
     { name = "qrcode", specifier = "~=8.2" },
     { name = "redis", specifier = "~=8.2.0" },
-    { name = "sbom-enrich", url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.0/sbom_enrich-0.3.0-py3-none-any.whl" },
+    { name = "sbom-enrich", url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.1/sbom_enrich-0.3.1-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]
