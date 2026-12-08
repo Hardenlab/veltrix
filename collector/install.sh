@@ -104,7 +104,7 @@ fi
 # sbom-enrich, pinned and checked: it reads the saved images after Syft (the same sandbox), and runs on this
 # host's Python like the collector.
 wheel="$LIB/sbom_enrich.whl"
-if ! echo "$SBOM_ENRICH_SHA256  $wheel" | sha256sum -c --quiet - 2>/dev/null; then
+if ! echo "$SBOM_ENRICH_SHA256  $wheel" | sha256sum -c --status - 2>/dev/null; then  # missing or another version
   tmp_wheel=$(mktemp)
   url="https://github.com/Hardenlab/sbom-enrich/releases/download/v$SBOM_ENRICH_VERSION/sbom_enrich-$SBOM_ENRICH_VERSION-py3-none-any.whl"
   say "downloading sbom-enrich $SBOM_ENRICH_VERSION"
