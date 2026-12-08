@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block crumbs %}<a class="crumb-item" href="{% url 'veltrix:vulnerabilities' %}">{% translate "Vulnerabilities" %}</a><span class="crumb-item current">{{ page_title }}</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">{{ page_title }}</h1>
+        <p class="page-sub">{% blocktranslate count n=total %}{{ n }} native file (a program or a library) of the images in use that no package record covers and that can't be identified: no vulnerability data covers it, so a vulnerability in it can't be checked.{% plural %}{{ n }} native files (programs or libraries) of the images in use that no package record covers and that can't be identified: no vulnerability data covers them, so a vulnerability in them can't be checked.{% endblocktranslate %}</p>
+    </div>
+</div>
+
+{% if inventory_error %}<div class="alert alert-warning">{% translate "The inventory can't be read: services are not shown." %} {{ inventory_error }}</div>{% endif %}
+
+{% for g in groups %}
+<div class="card mb-4">
+    <div class="card-header">
+        <span class="fw-semibold">{{ g.image }}</span>
+        <span class="small text-muted ms-2">{% blocktranslate count n=g.files|length %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %}</span>
+        <div class="small mt-1">
+            {% for u in g.services %}<span class="me-3">{{ u.guest_name }} / <b>{{ u.container }}</b> · {{ u.exposure }}</span>{% empty %}<span class="text-muted">{% translate "No container uses it now." %}</span>{% endfor %}
+        </div>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-sm mb-0">
+        <thead><tr><th>{% translate "File" %}</th><th>{% translate "Bundled by" %}</th><th>{% translate "Since" %}</th></tr></thead>
+        <tbody>
+        {% for f in g.files %}
+            <tr><td class="font-monospace small">{{ f.path }}</td><td class="small">{{ f.package|default:"—" }}</td><td class="small text-nowrap">{{ f.first_seen|date:"SHORT_DATE_FORMAT" }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% empty %}
+<div class="card"><div class="card-body text-muted">{% translate "Every native file of the images in use is identified." %}</div></div>
+{% endfor %}
+
+<p class="small text-muted">{% translate "What to do: check who provides the program or library (its image, the Python package that bundles it) and whether a newer version exists; an image whose content can't be identified is one whose vulnerabilities you only learn from its publisher." %}</p>
+{% endblock %}

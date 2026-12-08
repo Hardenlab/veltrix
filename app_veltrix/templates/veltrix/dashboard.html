@@ -43,6 +43,10 @@
         <div class="stat-label">{{ status.label }}</div>
     </a>
     {% endfor %}
+    <a class="stat{% if unidentified_total %} is-alert{% endif %}" href="{% url 'veltrix:unidentified' %}" title="{% translate "Native files of the images in use that can't be identified: their vulnerabilities can't be checked" %}">
+        <div class="stat-value">{{ unidentified_total }}</div>
+        <div class="stat-label">{% translate "Not identified" %}</div>
+    </a>
 </div>
 
 <div class="row">

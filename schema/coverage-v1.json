@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:veltrix:schema:coverage-v1",
+  "title": "veltrix coverage of an image, version 1",
+  "description": "coverage/<image id hex>.json: the native (ELF) files of an image that no package record nor sbom-enrich identifies. No vulnerability data covers them. See docs/inventory-format.md.",
+  "type": "object",
+  "required": ["format", "version", "image", "native_files", "unidentified"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "veltrix-coverage"},
+    "version": {"const": 1},
+    "image": {"type": "string", "description": "The image reference of the first container using it."},
+    "native_files": {"type": "integer", "minimum": 0, "description": "Native files in the image."},
+    "unidentified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "description": "Absolute path inside the image."},
+          "package": {"type": "string", "description": "The Python package bundling it, when it is a bundled library."}
+        }
+      }
+    }
+  }
+}

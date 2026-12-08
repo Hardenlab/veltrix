@@ -9,6 +9,7 @@ output = "/var/lib/veltrix/inventory"
 # Image archives while their SBOM is made (deleted right after; needs room for the largest image).
 work = "/var/lib/veltrix/work"
 syft = "/usr/local/lib/veltrix-collector/syft"
+sbom_enrich = "/usr/local/lib/veltrix-collector/sbom_enrich.whl"
 
 [proxmox]
 # VMs carrying this Proxmox tag are entered through the QEMU guest agent (and need collector/vm/ set up).

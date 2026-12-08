@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Veltrix\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 18:27+0000\n"
+"POT-Creation-Date: 2026-12-08 14:12+0000\n"
 "PO-Revision-Date: 2026-12-06 12:00+0000\n"
 "Last-Translator: Veltrix maintainers\n"
 "Language-Team: Italian\n"
@@ -348,7 +348,8 @@ msgstr "CVE o pacchetto"
 msgid "To decide (new included)"
 msgstr "Da decidere (nuove incluse)"
 
-#: app_veltrix/filters/vulnerabilities.py app_veltrix/tables/vulnerabilities.py
+#: app_veltrix/filters/vulnerabilities.py
+#: app_veltrix/tables/vulnerabilities.py
 #: app_veltrix/templates/emails/_image_findings.html
 #: app_veltrix/templates/veltrix/_decision_preview.html
 #: app_veltrix/templates/veltrix/dashboard.html
@@ -390,7 +391,8 @@ msgstr "Cosa non è analizzato"
 
 #: app_veltrix/forms/config.py
 msgid ""
-"Written at the end of every report, so nobody thinks it is covered. Optional."
+"Written at the end of every report, so nobody thinks it is covered. "
+"Optional."
 msgstr ""
 "Scritto in fondo a ogni rapporto, perché nessuno pensi che sia controllato. "
 "Facoltativo."
@@ -510,7 +512,8 @@ msgstr "I container a cui si arriva da internet"
 
 #: app_veltrix/forms/config.py
 msgid "The others become “indirect”: reachable by whoever breaks into these."
-msgstr "Gli altri diventano “indiretti”: raggiungibili da chi entra in questi."
+msgstr ""
+"Gli altri diventano “indiretti”: raggiungibili da chi entra in questi."
 
 #: app_veltrix/forms/config.py
 msgid "How (optional)"
@@ -549,14 +552,15 @@ msgid "It is written in the report next to the container: say why it is fine."
 msgstr ""
 "Viene scritto nel rapporto accanto al container: spiega perché va bene così."
 
-#: app_veltrix/forms/config.py app_veltrix/templates/emails/morning_report.html
+#: app_veltrix/forms/config.py
+#: app_veltrix/templates/emails/morning_report.html
 msgid "Until"
 msgstr "Fino al"
 
 #: app_veltrix/forms/config.py
 msgid ""
-"Optional: after this day the rules apply again, so the choice gets looked at "
-"again."
+"Optional: after this day the rules apply again, so the choice gets looked at"
+" again."
 msgstr ""
 "Facoltativo: dopo questo giorno le regole tornano a valere, così la scelta "
 "viene riguardata."
@@ -619,8 +623,8 @@ msgid ""
 "Optional: the tag in use (e.g. 0.18.3). With another version of the image "
 "the vulnerability is back to decide."
 msgstr ""
-"Facoltativa: il tag in uso (es. 0.18.3). Con un'altra versione dell'immagine "
-"la vulnerabilità torna da decidere."
+"Facoltativa: il tag in uso (es. 0.18.3). Con un'altra versione dell'immagine"
+" la vulnerabilità torna da decidere."
 
 #: app_veltrix/forms/decisions.py
 msgid "The expiry date has already passed."
@@ -648,7 +652,8 @@ msgstr "Rapporto del mattino: l'esito del controllo notturno"
 
 #: app_veltrix/forms/notifications.py
 msgid "Monitoring: a container or a guest stopped, restarted or unhealthy"
-msgstr "Sorveglianza: un container o un guest fermo, riavviato o non in salute"
+msgstr ""
+"Sorveglianza: un container o un guest fermo, riavviato o non in salute"
 
 #: app_veltrix/forms/notifications.py
 msgid "New versions of the images exposed to the internet"
@@ -699,8 +704,8 @@ msgid ""
 "First the host lists again the packages of the new images (needed after an "
 "update of the images), as in the nightly check."
 msgstr ""
-"Prima l'host rifà l'elenco dei pacchetti delle immagini nuove (serve dopo un "
-"aggiornamento delle immagini), come nel controllo della notte."
+"Prima l'host rifà l'elenco dei pacchetti delle immagini nuove (serve dopo un"
+" aggiornamento delle immagini), come nel controllo della notte."
 
 #: app_veltrix/forms/scans.py
 msgid "Send the notification"
@@ -811,7 +816,8 @@ msgstr ""
 msgid "label prefixes"
 msgstr "prefissi delle etichette"
 
-#: app_veltrix/models/config.py app_veltrix/templates/veltrix/config/_head.html
+#: app_veltrix/models/config.py
+#: app_veltrix/templates/veltrix/config/_head.html
 #: app_veltrix/templates/veltrix/config/history.html
 #: app_veltrix/templates/veltrix/config/images.html
 #: app_veltrix/templates/veltrix/config/notification_target.html
@@ -877,7 +883,8 @@ msgstr "immagine"
 msgid "only within the current major"
 msgstr "solo dentro la major in uso"
 
-#: app_veltrix/models/config.py app_veltrix/templates/veltrix/config/_tabs.html
+#: app_veltrix/models/config.py
+#: app_veltrix/templates/veltrix/config/_tabs.html
 #: app_veltrix/templates/veltrix/config/site.html
 msgid "General"
 msgstr "Generale"
@@ -893,7 +900,8 @@ msgstr "Regole"
 msgid "Exceptions"
 msgstr "Eccezioni"
 
-#: app_veltrix/models/config.py app_veltrix/templates/veltrix/config/_tabs.html
+#: app_veltrix/models/config.py
+#: app_veltrix/templates/veltrix/config/_tabs.html
 #: app_veltrix/templates/veltrix/config/notification_target.html
 #: app_veltrix/templates/veltrix/config/notifications.html
 #: app_veltrix/templates/veltrix/notification_detail.html
@@ -902,7 +910,8 @@ msgstr "Eccezioni"
 msgid "Notifications"
 msgstr "Notifiche"
 
-#: app_veltrix/models/config.py app_veltrix/templates/veltrix/config/_tabs.html
+#: app_veltrix/models/config.py
+#: app_veltrix/templates/veltrix/config/_tabs.html
 #: app_veltrix/templates/veltrix/config/images.html
 msgid "Images"
 msgstr "Immagini"
@@ -975,10 +984,11 @@ msgstr ""
 
 #: app_veltrix/models/versions.py
 msgid ""
-"change the tag in the compose file and recreate the container, after reading "
-"the release notes"
+"change the tag in the compose file and recreate the container, after reading"
+" the release notes"
 msgstr ""
-"cambiare il tag nel compose e ricreare il container, dopo le note di rilascio"
+"cambiare il tag nel compose e ricreare il container, dopo le note di "
+"rilascio"
 
 #: app_veltrix/schemas.py
 msgid "no fix"
@@ -1007,6 +1017,11 @@ msgstr "controllo di conformità fallito: %(error)r"
 #, python-format
 msgid "unreadable Grype results: %(error)r"
 msgstr "risultati di Grype illeggibili: %(error)r"
+
+#: app_veltrix/services/checks.py
+#, python-format
+msgid "native files not identified: not updated (%(error)r)"
+msgstr "file nativi non identificati: non aggiornati (%(error)r)"
 
 #: app_veltrix/services/compliance.py
 msgid "WARNING"
@@ -1162,7 +1177,8 @@ msgstr "Niente swap oltre il limite (memswap_limit uguale a mem_limit)"
 
 #: app_veltrix/services/compliance.py
 msgid ""
-"Otherwise the container keeps going on the disk, slowly, instead of stopping."
+"Otherwise the container keeps going on the disk, slowly, instead of "
+"stopping."
 msgstr ""
 "Altrimenti il container continua sul disco, lentamente, invece di fermarsi."
 
@@ -1237,8 +1253,8 @@ msgstr "Scambio di chiavi post-quantistico"
 #: app_veltrix/services/compliance.py
 msgid ""
 "Traffic recorded today can be decrypted tomorrow by a quantum computer, "
-"unless the keys were agreed with a post-quantum hybrid (ML-KEM). Required on "
-"what the internet reaches."
+"unless the keys were agreed with a post-quantum hybrid (ML-KEM). Required on"
+" what the internet reaches."
 msgstr ""
 "Il traffico registrato oggi può essere decifrato domani da un computer "
 "quantistico, se le chiavi non sono state concordate con un ibrido post-"
@@ -1635,6 +1651,12 @@ msgstr "aggiornamento del database di Grype fallito: %(error)s"
 
 #: app_veltrix/services/grype.py
 #, python-format
+#| msgid "inventory: %(name)s unreadable (%(error)s)"
+msgid "SBOM %(id)s unreadable: %(error)s"
+msgstr "SBOM %(id)s illeggibile: %(error)s"
+
+#: app_veltrix/services/grype.py
+#, python-format
 msgid "SBOM %(id)s not adjusted from the labels: %(error)s"
 msgstr "SBOM %(id)s non corretta dalle etichette: %(error)s"
 
@@ -1647,6 +1669,12 @@ msgstr "grype su %(id)s: %(error)s"
 #, python-format
 msgid "no SBOM in %(dir)s"
 msgstr "nessuna SBOM in %(dir)s"
+
+#: app_veltrix/services/grype.py
+#, python-format
+#| msgid "The inventory can't be read: %(errors)s"
+msgid "Debian security tracker not read: %(error)s"
+msgstr "Tracker di sicurezza di Debian non letto: %(error)s"
 
 #: app_veltrix/services/grype.py
 #, python-format
@@ -1689,8 +1717,8 @@ msgstr ""
 #: app_veltrix/services/inventory.py
 #, python-format
 msgid ""
-"inventory: %(name)s doesn't match the schema (%(count)s errors, the first in "
-"%(where)s)"
+"inventory: %(name)s doesn't match the schema (%(count)s errors, the first in"
+" %(where)s)"
 msgstr ""
 "inventario: %(name)s non rispetta lo schema (%(count)s errori, il primo in "
 "%(where)s)"
@@ -1712,12 +1740,12 @@ msgstr ""
 
 #: app_veltrix/services/kex_hints.py
 msgid ""
-"Update the image to a version built on such a library: often a newer base is "
-"enough (Debian 13, Alpine 3.22 and later ship OpenSSL 3.5)."
+"Update the image to a version built on such a library: often a newer base is"
+" enough (Debian 13, Alpine 3.22 and later ship OpenSSL 3.5)."
 msgstr ""
 "Aggiorna l'immagine a una versione costruita su una di queste librerie: "
-"spesso basta una base più recente (Debian 13, Alpine 3.22 e successive hanno "
-"OpenSSL 3.5)."
+"spesso basta una base più recente (Debian 13, Alpine 3.22 e successive hanno"
+" OpenSSL 3.5)."
 
 #: app_veltrix/services/kex_hints.py
 msgid ""
@@ -1738,7 +1766,8 @@ msgstr ""
 #: app_veltrix/services/kex_hints.py
 msgid ""
 "After the change, check it from the host (it should say X25519MLKEM768):"
-msgstr "Dopo la modifica, controlla dall'host (deve comparire X25519MLKEM768):"
+msgstr ""
+"Dopo la modifica, controlla dall'host (deve comparire X25519MLKEM768):"
 
 #: app_veltrix/services/kex_hints.py
 msgid ""
@@ -1757,18 +1786,18 @@ msgstr "la porta %(port)s risponde solo al nome di un sito"
 #, python-format
 msgid ""
 "Like any reverse proxy with several sites, it chooses the site by the name "
-"the client asks for, and without a name it refuses. Tell the collector which "
-"name to ask for: on the host, in %(file)s:"
+"the client asks for, and without a name it refuses. Tell the collector which"
+" name to ask for: on the host, in %(file)s:"
 msgstr ""
-"Come ogni reverse proxy con più siti, sceglie il sito dal nome che il client "
-"chiede, e senza nome rifiuta. Indica al raccoglitore quale nome chiedere: "
+"Come ogni reverse proxy con più siti, sceglie il sito dal nome che il client"
+" chiede, e senza nome rifiuta. Indica al raccoglitore quale nome chiedere: "
 "sull'host, in %(file)s:"
 
 #: app_veltrix/services/kex_hints.py
 #, python-format
 msgid ""
-"Put one of its sites in place of the example. The next round measures it (in "
-"5 minutes at most); to measure it now: %(command)s"
+"Put one of its sites in place of the example. The next round measures it (in"
+" 5 minutes at most); to measure it now: %(command)s"
 msgstr ""
 "Metti uno dei suoi siti al posto dell'esempio. Il prossimo giro lo misura "
 "(al massimo in 5 minuti); per misurarlo subito: %(command)s"
@@ -1789,15 +1818,15 @@ msgstr[1] "le porte %(ports)s non sono raggiungibili dall'host"
 msgid ""
 "The host gets no answer: a firewall in the guest lets only some addresses "
 "in, or the port is bound to the guest's own loopback. It isn't judged, and "
-"it is fine as long as it is on purpose. If the internet reaches this service "
-"through a reverse proxy, what clients see is the proxy's published port, "
+"it is fine as long as it is on purpose. If the internet reaches this service"
+" through a reverse proxy, what clients see is the proxy's published port, "
 "which is measured on its own container."
 msgstr ""
-"L'host non riceve risposta: un firewall nel guest lascia entrare solo alcuni "
-"indirizzi, oppure la porta è legata al loopback del guest. Non viene "
+"L'host non riceve risposta: un firewall nel guest lascia entrare solo alcuni"
+" indirizzi, oppure la porta è legata al loopback del guest. Non viene "
 "giudicata, e va bene finché è voluto. Se internet raggiunge questo servizio "
-"tramite un reverse proxy, i client vedono la porta pubblicata dal proxy, che "
-"viene misurata sul suo container."
+"tramite un reverse proxy, i client vedono la porta pubblicata dal proxy, che"
+" viene misurata sul suo container."
 
 #: app_veltrix/services/kex_hints.py
 msgid "the host can't measure TLS"
@@ -1809,8 +1838,8 @@ msgid ""
 "offers ML-KEM. Debian 13 and Proxmox VE 9 ship it: upgrade the host to "
 "measure."
 msgstr ""
-"Per misurare serve OpenSSL 3.5 o successivo sull'host, la prima versione che "
-"offre ML-KEM. Debian 13 e Proxmox VE 9 lo hanno: aggiorna l'host per "
+"Per misurare serve OpenSSL 3.5 o successivo sull'host, la prima versione che"
+" offre ML-KEM. Debian 13 e Proxmox VE 9 lo hanno: aggiorna l'host per "
 "misurare."
 
 #: app_veltrix/services/kex_hints.py
@@ -1846,13 +1875,13 @@ msgstr "SSH offre solo metodi classici"
 #: app_veltrix/services/kex_hints.py
 msgid ""
 "OpenSSH 9.0 or later offers sntrup761x25519 by default, and 9.9 or later "
-"also mlkem768x25519. Update the guest's system; if its OpenSSH is recent but "
-"configured otherwise, put them first in /etc/ssh/sshd_config:"
+"also mlkem768x25519. Update the guest's system; if its OpenSSH is recent but"
+" configured otherwise, put them first in /etc/ssh/sshd_config:"
 msgstr ""
 "OpenSSH 9.0 o successivo offre sntrup761x25519 in modo predefinito, e dalla "
-"9.9 anche mlkem768x25519. Aggiorna il sistema del guest; se il suo OpenSSH è "
-"recente ma configurato diversamente, mettili per primi in /etc/ssh/"
-"sshd_config:"
+"9.9 anche mlkem768x25519. Aggiorna il sistema del guest; se il suo OpenSSH è"
+" recente ma configurato diversamente, mettili per primi in "
+"/etc/ssh/sshd_config:"
 
 #: app_veltrix/services/kex_hints.py
 msgid ""
@@ -1861,8 +1890,8 @@ msgid ""
 "keys."
 msgstr ""
 "Poi: sshd -t && systemctl reload ssh (tieni una sessione aperta mentre "
-"provi). Anche i client devono avere un OpenSSH recente: uno vecchio continua "
-"a concordare chiavi classiche."
+"provi). Anche i client devono avere un OpenSSH recente: uno vecchio continua"
+" a concordare chiavi classiche."
 
 #: app_veltrix/services/kex_hints.py
 msgid ""
@@ -1965,7 +1994,8 @@ msgstr "L'ultimo controllo notturno è del %(when)s."
 #: app_veltrix/services/monitoring.py
 #, python-format
 msgid ""
-"Check the web app (Checks, requests to the host) and on the host: %(command)s"
+"Check the web app (Checks, requests to the host) and on the host: "
+"%(command)s"
 msgstr ""
 "Controllare la web app (Controlli, richieste all'host) e sull'host: "
 "%(command)s"
@@ -1979,7 +2009,8 @@ msgid "Send to"
 msgstr "Invia a"
 
 #: app_veltrix/services/notification_kinds.py
-msgid "Empty: the same address. For more recipients, add one destination each."
+msgid ""
+"Empty: the same address. For more recipients, add one destination each."
 msgstr ""
 "Vuoto: lo stesso indirizzo. Per più destinatari, aggiungi una destinazione "
 "per ciascuno."
@@ -2018,11 +2049,11 @@ msgstr "Indirizzo Microsoft"
 
 #: app_veltrix/services/notification_kinds.py
 msgid ""
-"Some Microsoft accounts no longer allow sending this way: if the test fails, "
-"use another kind."
+"Some Microsoft accounts no longer allow sending this way: if the test fails,"
+" use another kind."
 msgstr ""
-"Alcuni account Microsoft non permettono più di inviare così: se la prova non "
-"riesce, usa un altro tipo."
+"Alcuni account Microsoft non permettono più di inviare così: se la prova non"
+" riesce, usa un altro tipo."
 
 #: app_veltrix/services/notification_kinds.py
 msgid "How to get an app password"
@@ -2034,8 +2065,8 @@ msgstr "Email (altro server)"
 
 #: app_veltrix/services/notification_kinds.py
 msgid ""
-"Email through any SMTP server (your provider, Resend, Brevo, your own), with "
-"the whole report."
+"Email through any SMTP server (your provider, Resend, Brevo, your own), with"
+" the whole report."
 msgstr ""
 "Email tramite qualsiasi server SMTP (il tuo provider, Resend, Brevo, un tuo "
 "server), con il rapporto completo."
@@ -2102,8 +2133,8 @@ msgstr "Id della chat"
 
 #: app_veltrix/services/notification_kinds.py
 msgid ""
-"A number: send any message to @userinfobot to read yours. Then write once to "
-"your bot."
+"A number: send any message to @userinfobot to read yours. Then write once to"
+" your bot."
 msgstr ""
 "Un numero: scrivi un messaggio qualsiasi a @userinfobot per leggere il tuo. "
 "Poi scrivi una volta al tuo bot."
@@ -2142,8 +2173,8 @@ msgid ""
 "On ntfy.sh anyone who knows the topic can read it: choose a long, hard to "
 "guess name."
 msgstr ""
-"Su ntfy.sh chiunque conosca l'argomento può leggerlo: scegli un nome lungo e "
-"difficile da indovinare."
+"Su ntfy.sh chiunque conosca l'argomento può leggerlo: scegli un nome lungo e"
+" difficile da indovinare."
 
 #: app_veltrix/services/notification_kinds.py
 msgid "Access token"
@@ -2358,7 +2389,8 @@ msgstr " + KEV di qualsiasi gravità"
 #: app_veltrix/services/reports.py
 msgid "A fix in the package doesn't mean an updated image exists yet."
 msgstr ""
-"Correzione nel pacchetto non vuol dire che esista già un'immagine aggiornata."
+"Correzione nel pacchetto non vuol dire che esista già un'immagine "
+"aggiornata."
 
 #: app_veltrix/services/reports.py
 msgid "system packages of host and guests"
@@ -2416,6 +2448,11 @@ msgstr "Risolte"
 
 #: app_veltrix/services/reports.py
 #, python-format
+msgid "(bundled by %(package)s)"
+msgstr "(incluso in %(package)s)"
+
+#: app_veltrix/services/reports.py
+#, python-format
 msgid " (+%(n)s packages)"
 msgstr " (+%(n)s pacchetti)"
 
@@ -2429,8 +2466,8 @@ msgid ""
 "First check: starting point. The %(n)s vulnerabilities found are all 'to "
 "decide' (no detailed list)."
 msgstr ""
-"Primo controllo: situazione di partenza. Le %(n)s vulnerabilità trovate sono "
-"tutte 'da decidere' (nessun elenco dettagliato)."
+"Primo controllo: situazione di partenza. Le %(n)s vulnerabilità trovate sono"
+" tutte 'da decidere' (nessun elenco dettagliato)."
 
 #: app_veltrix/services/reports.py
 msgid "KEVS WITHOUT A DECISION (actively exploited: to assess first)"
@@ -2487,6 +2524,15 @@ msgid "COMPLIANCE WITH THE RULES: %(n)s violations"
 msgstr "CONFORMITÀ ALLE REGOLE: %(n)s violazioni"
 
 #: app_veltrix/services/reports.py
+#, python-format
+msgid ""
+"NATIVE FILES NOT IDENTIFIED: %(n)s, %(new)s new (their vulnerabilities can't"
+" be checked)"
+msgstr ""
+"FILE NATIVI NON IDENTIFICATI: %(n)s, %(new)s nuovi (le loro vulnerabilità "
+"non si possono controllare)"
+
+#: app_veltrix/services/reports.py
 msgid "ERRORS OF THE CHECK (the results may be incomplete)"
 msgstr "ERRORI DEL CONTROLLO (i risultati potrebbero essere incompleti)"
 
@@ -2504,7 +2550,8 @@ msgid "invalid SECRETS_KEY: %(error)s"
 msgstr "SECRETS_KEY non valida: %(error)s"
 
 #: app_veltrix/services/secret_box.py
-msgid "secret unreadable with SECRETS_KEY: has the key changed? Enter it again"
+msgid ""
+"secret unreadable with SECRETS_KEY: has the key changed? Enter it again"
 msgstr ""
 "segreto illeggibile con SECRETS_KEY: la chiave è cambiata? Reinseriscilo"
 
@@ -2517,7 +2564,8 @@ msgid "Where to send the notifications"
 msgstr "Dove mandare le notifiche"
 
 #: app_veltrix/services/setup.py
-msgid "An email address or a chat: the morning report and the alerts go there."
+msgid ""
+"An email address or a chat: the morning report and the alerts go there."
 msgstr ""
 "Un indirizzo email o una chat: lì arrivano il rapporto del mattino e gli "
 "avvisi."
@@ -2557,8 +2605,8 @@ msgstr "Guarda le regole"
 
 #: app_veltrix/services/setup.py
 msgid ""
-"The good practices checked on every container: turn off those that don't fit "
-"your setup."
+"The good practices checked on every container: turn off those that don't fit"
+" your setup."
 msgstr ""
 "Le buone pratiche controllate su ogni container: spegni quelle che non si "
 "adattano alla tua installazione."
@@ -2686,6 +2734,7 @@ msgid "Started"
 msgstr "Avviato"
 
 #: app_veltrix/tables/scans.py app_veltrix/templates/veltrix/dashboard.html
+#: app_veltrix/templates/veltrix/unidentified.html
 #: app_veltrix/templates/veltrix/vulnerability_detail.html
 #: app_veltrix/views/vulnerabilities.py templates/includes/sidebar.html
 #: tests/test_i18n.py
@@ -2755,6 +2804,7 @@ msgstr "Seleziona"
 
 #: app_veltrix/tables/vulnerabilities.py
 #: app_veltrix/templates/emails/morning_report.html
+#: app_veltrix/templates/veltrix/unidentified.html
 msgid "Since"
 msgstr "Dal"
 
@@ -2899,6 +2949,23 @@ msgid "0 violations"
 msgstr "0 violazioni"
 
 #: app_veltrix/templates/emails/morning_report.html
+#, python-format
+msgid "Native files not identified: %(n)s, %(new)s new"
+msgstr "File nativi non identificati: %(n)s, %(new)s nuovi"
+
+#: app_veltrix/templates/emails/morning_report.html
+msgid ""
+"No vulnerability data covers them: a vulnerability in them can't be checked."
+msgstr ""
+"Nessun dato sulle vulnerabilità li copre: una vulnerabilità al loro interno "
+"non si può controllare."
+
+#: app_veltrix/templates/emails/morning_report.html
+#, python-format
+msgid "bundled by %(package)s"
+msgstr "incluso in %(package)s"
+
+#: app_veltrix/templates/emails/morning_report.html
 #: app_veltrix/templates/veltrix/scan_detail.html
 msgid "Errors of the check"
 msgstr "Errori del controllo"
@@ -2966,8 +3033,8 @@ msgstr "Stato attuale"
 msgid ""
 "No vulnerability of the last check matches (KEVs are never covered by *)."
 msgstr ""
-"Nessuna vulnerabilità dell'ultimo controllo corrisponde (le KEV non sono mai "
-"coperte da *)."
+"Nessuna vulnerabilità dell'ultimo controllo corrisponde (le KEV non sono mai"
+" coperte da *)."
 
 #: app_veltrix/templates/veltrix/config/_declared_by.html
 #, python-format
@@ -3084,13 +3151,15 @@ msgstr "Le etichette che Veltrix legge (con il primo prefisso):"
 
 #: app_veltrix/templates/veltrix/config/_labels.html
 msgid ""
-"A throw-away container (a build, a one-off job): never monitored nor checked."
+"A throw-away container (a build, a one-off job): never monitored nor "
+"checked."
 msgstr ""
-"Un container usa e getta (una build, un lavoro occasionale): mai sorvegliato "
-"né controllato."
+"Un container usa e getta (una build, un lavoro occasionale): mai sorvegliato"
+" né controllato."
 
 #: app_veltrix/templates/veltrix/config/_labels.html
-msgid "The container is exempt from that rule; the value is the reason. Rules:"
+msgid ""
+"The container is exempt from that rule; the value is the reason. Rules:"
 msgstr ""
 "Il container è esentato da quella regola; il valore è il motivo. Regole:"
 
@@ -3103,19 +3172,19 @@ msgstr ""
 
 #: app_veltrix/templates/veltrix/config/_labels.html
 msgid ""
-"Software built from source or copied in, which the analysis can't see: added "
-"to the list of components."
+"Software built from source or copied in, which the analysis can't see: added"
+" to the list of components."
 msgstr ""
 "Software compilato dai sorgenti o copiato dentro, che l'analisi non vede: "
 "aggiunto all'elenco dei componenti."
 
 #: app_veltrix/templates/veltrix/config/_labels.html
 msgid ""
-"Standard label, always read: the official image yours is built on, whose new "
-"versions to follow."
+"Standard label, always read: the official image yours is built on, whose new"
+" versions to follow."
 msgstr ""
-"Etichetta standard, letta sempre: l'immagine ufficiale su cui è costruita la "
-"tua, di cui seguire le nuove versioni."
+"Etichetta standard, letta sempre: l'immagine ufficiale su cui è costruita la"
+" tua, di cui seguire le nuove versioni."
 
 #: app_veltrix/templates/veltrix/config/_rule_card.html
 msgctxt "rule"
@@ -3364,8 +3433,8 @@ msgid ""
 "migration), choose “only within the current major”: you hear about 18.x "
 "fixes, not about 19."
 msgstr ""
-"Di norma Veltrix ti avvisa di ogni versione più alta. Per un'immagine la cui "
-"major successiva richiede lavoro (un database: da PostgreSQL 18 a 19 serve "
+"Di norma Veltrix ti avvisa di ogni versione più alta. Per un'immagine la cui"
+" major successiva richiede lavoro (un database: da PostgreSQL 18 a 19 serve "
 "una migrazione), scegli “solo dentro la major in uso”: ti avvisa delle "
 "correzioni 18.x, non della 19."
 
@@ -3378,8 +3447,8 @@ msgid ""
 "The configuration becomes that of the file: general settings and rules as "
 "written; the declarations and exceptions the file doesn't contain are "
 "revoked (they stay in the history), the new ones added. All or nothing: a "
-"file with an error changes nothing. The notification targets are not part of "
-"the file (they contain passwords and tokens)."
+"file with an error changes nothing. The notification targets are not part of"
+" the file (they contain passwords and tokens)."
 msgstr ""
 "La configurazione diventa quella del file: generale e regole come scritte; "
 "le dichiarazioni e le eccezioni che il file non contiene vengono revocate "
@@ -3502,13 +3571,13 @@ msgstr ""
 #: app_veltrix/templates/veltrix/config/rules.html
 msgid ""
 "They are all on to start with. Turn off a rule that doesn't fit your setup: "
-"the report will say it is off, so nothing is skipped without anyone knowing. "
-"For a single container that has a good reason, add an exception instead."
+"the report will say it is off, so nothing is skipped without anyone knowing."
+" For a single container that has a good reason, add an exception instead."
 msgstr ""
 "All'inizio sono tutte attive. Spegni una regola che non si adatta alla tua "
 "installazione: il rapporto dirà che è spenta, così niente viene saltato "
-"senza che nessuno lo sappia. Per un singolo container con una buona ragione, "
-"aggiungi invece un'eccezione."
+"senza che nessuno lo sappia. Per un singolo container con una buona ragione,"
+" aggiungi invece un'eccezione."
 
 #: app_veltrix/templates/veltrix/config/services.html
 msgid ""
@@ -3526,8 +3595,8 @@ msgstr "Come funziona l'esposizione"
 msgid ""
 "A vulnerability reachable from the internet is more urgent than one "
 "reachable only from your local network. For each guest, say whether the "
-"internet reaches it, and through which containers; if you say nothing, every "
-"container counts as exposed: the report stays correct, only less precise."
+"internet reaches it, and through which containers; if you say nothing, every"
+" container counts as exposed: the report stays correct, only less precise."
 msgstr ""
 "Una vulnerabilità raggiungibile da internet è più urgente di una "
 "raggiungibile solo dalla rete locale. Per ogni guest indica se da internet "
@@ -3561,12 +3630,12 @@ msgstr "Come funziona il controllo post-quantistico"
 #: app_veltrix/templates/veltrix/config/services.html
 msgid ""
 "Traffic recorded today could be decrypted in a few years by a quantum "
-"computer, unless the keys were agreed with a post-quantum hybrid (ML-KEM, or "
-"sntrup for SSH). The collector checks it from the host once a day, like any "
-"client would:"
+"computer, unless the keys were agreed with a post-quantum hybrid (ML-KEM, or"
+" sntrup for SSH). The collector checks it from the host once a day, like any"
+" client would:"
 msgstr ""
-"Il traffico registrato oggi potrebbe essere decifrato tra qualche anno da un "
-"computer quantistico, se le chiavi non sono state concordate con un ibrido "
+"Il traffico registrato oggi potrebbe essere decifrato tra qualche anno da un"
+" computer quantistico, se le chiavi non sono state concordate con un ibrido "
 "post-quantistico (ML-KEM, o sntrup per SSH). Il raccoglitore lo controlla "
 "dall'host una volta al giorno, come farebbe un qualsiasi client:"
 
@@ -3596,11 +3665,11 @@ msgstr ""
 
 #: app_veltrix/templates/veltrix/config/services.html
 msgid ""
-"It takes both sides: the clients must speak it too. Current browsers do; for "
-"SSH, OpenSSH 9.0 or later on the computers you connect from."
+"It takes both sides: the clients must speak it too. Current browsers do; for"
+" SSH, OpenSSH 9.0 or later on the computers you connect from."
 msgstr ""
-"Servono entrambe le parti: anche i client devono parlarlo. I browser attuali "
-"lo fanno; per SSH serve OpenSSH 9.0 o successivo sui computer da cui ti "
+"Servono entrambe le parti: anche i client devono parlarlo. I browser attuali"
+" lo fanno; per SSH serve OpenSSH 9.0 o successivo sui computer da cui ti "
 "colleghi."
 
 #: app_veltrix/templates/veltrix/config/services.html
@@ -3620,8 +3689,8 @@ msgid ""
 "No container in the inventory yet: the guests appear here after the "
 "collector's first round."
 msgstr ""
-"Ancora nessun container nell'inventario: i guest compaiono qui dopo il primo "
-"giro del raccoglitore."
+"Ancora nessun container nell'inventario: i guest compaiono qui dopo il primo"
+" giro del raccoglitore."
 
 #: app_veltrix/templates/veltrix/config/services.html
 msgid "Without containers, nothing to declare:"
@@ -3664,7 +3733,8 @@ msgstr "Scarica (YAML)"
 msgid "Restore from a file"
 msgstr "Ripristina da un file"
 
-#: app_veltrix/templates/veltrix/dashboard.html templates/includes/sidebar.html
+#: app_veltrix/templates/veltrix/dashboard.html
+#: templates/includes/sidebar.html
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -3691,6 +3761,19 @@ msgstr "Prima configurazione"
 #: app_veltrix/templates/veltrix/dashboard.html
 msgid "Four steps; this list goes away when they are done."
 msgstr "Quattro passi; questo elenco sparisce quando sono fatti."
+
+#: app_veltrix/templates/veltrix/dashboard.html
+msgid ""
+"Native files of the images in use that can't be identified: their "
+"vulnerabilities can't be checked"
+msgstr ""
+"File nativi delle immagini in uso che non si riescono a identificare: le "
+"loro vulnerabilità non si possono controllare"
+
+#: app_veltrix/templates/veltrix/dashboard.html
+#| msgid "Not affected"
+msgid "Not identified"
+msgstr "Non identificati"
 
 #: app_veltrix/templates/veltrix/dashboard.html
 #, python-format
@@ -3781,7 +3864,8 @@ msgid "Decide the selected ones"
 msgstr "Decidi le selezionate"
 
 #: app_veltrix/templates/veltrix/finding_list.html
-msgid "One decision for each selected vulnerability, even of different images."
+msgid ""
+"One decision for each selected vulnerability, even of different images."
 msgstr ""
 "Una decisione per ogni vulnerabilità selezionata, anche di immagini diverse."
 
@@ -3866,6 +3950,70 @@ msgstr "Nessun errore."
 #: app_veltrix/templates/veltrix/scan_detail.html
 msgid "No notification for this check."
 msgstr "Nessuna notifica per questo controllo."
+
+#: app_veltrix/templates/veltrix/unidentified.html
+#, python-format
+msgid ""
+"%(n)s native file (a program or a library) of the images in use that no "
+"package record covers and that can't be identified: no vulnerability data "
+"covers it, so a vulnerability in it can't be checked."
+msgid_plural ""
+"%(n)s native files (programs or libraries) of the images in use that no "
+"package record covers and that can't be identified: no vulnerability data "
+"covers them, so a vulnerability in them can't be checked."
+msgstr[0] ""
+"%(n)s file nativo (un programma o una libreria) delle immagini in uso che "
+"nessun registro dei pacchetti copre e che non si riesce a identificare: "
+"nessun dato sulle vulnerabilità lo copre, quindi una vulnerabilità al suo "
+"interno non si può controllare."
+msgstr[1] ""
+"%(n)s file nativi (programmi o librerie) delle immagini in uso che nessun "
+"registro dei pacchetti copre e che non si riescono a identificare: nessun "
+"dato sulle vulnerabilità li copre, quindi una vulnerabilità al loro interno "
+"non si può controllare."
+
+#: app_veltrix/templates/veltrix/unidentified.html
+#| msgid "The inventory can't be read: %(errors)s"
+msgid "The inventory can't be read: services are not shown."
+msgstr "L'inventario non si può leggere: i servizi non sono mostrati."
+
+#: app_veltrix/templates/veltrix/unidentified.html
+#, python-format
+#| msgid "%(n)s image"
+#| msgid_plural "%(n)s images"
+msgid "%(n)s file"
+msgid_plural "%(n)s files"
+msgstr[0] "%(n)s file"
+msgstr[1] "%(n)s file"
+
+#: app_veltrix/templates/veltrix/unidentified.html
+#| msgid "No container matches this filter."
+msgid "No container uses it now."
+msgstr "Nessun container la usa ora."
+
+#: app_veltrix/templates/veltrix/unidentified.html
+msgid "File"
+msgstr "File"
+
+#: app_veltrix/templates/veltrix/unidentified.html
+msgid "Bundled by"
+msgstr "Incluso in"
+
+#: app_veltrix/templates/veltrix/unidentified.html
+msgid "Every native file of the images in use is identified."
+msgstr "Tutti i file nativi delle immagini in uso sono identificati."
+
+#: app_veltrix/templates/veltrix/unidentified.html
+msgid ""
+"What to do: check who provides the program or library (its image, the Python"
+" package that bundles it) and whether a newer version exists; an image whose"
+" content can't be identified is one whose vulnerabilities you only learn "
+"from its publisher."
+msgstr ""
+"Cosa fare: verifica chi fornisce il programma o la libreria (la sua "
+"immagine, il pacchetto Python che la include) e se esiste una versione più "
+"recente; di un'immagine il cui contenuto non si riesce a identificare, le "
+"vulnerabilità le conosci solo da chi la pubblica."
 
 #: app_veltrix/templates/veltrix/version_list.html
 msgid "Last registry check:"
@@ -4155,6 +4303,10 @@ msgid ""
 msgstr ""
 "Controllo avviato: compare in questo elenco quando è finito (con Grype, "
 "alcuni minuti). Se è già in corso un altro controllo, questo viene scartato."
+
+#: app_veltrix/views/unidentified.py
+msgid "Native files not identified"
+msgstr "File nativi non identificati"
 
 #: app_veltrix/views/versions.py templates/includes/sidebar.html
 msgid "Versions"

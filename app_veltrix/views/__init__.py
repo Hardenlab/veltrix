@@ -29,6 +29,7 @@ from app_veltrix.views.decisions import (
 from app_veltrix.views.monitoring import MonitorEventListView
 from app_veltrix.views.notifications import NotificationDetailView, NotificationHtmlView, NotificationListView
 from app_veltrix.views.scans import RunCheckView, ScanDetailView, ScanListView
+from app_veltrix.views.unidentified import UnidentifiedView
 from app_veltrix.views.versions import ImageUpdateListView, RunVersionCheckView
 from app_veltrix.views.vulnerabilities import FindingListView, VulnerabilityDetailView
 
@@ -65,5 +66,6 @@ __all__ = [
     "ServicesView",
     "SiteBlockView",
     "SiteConfigView",
+    "UnidentifiedView",
     "VulnerabilityDetailView",
 ]

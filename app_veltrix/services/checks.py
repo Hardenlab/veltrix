@@ -18,7 +18,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from app_veltrix.enums import HostRequestKind, NotificationKind, ScanKind
-from app_veltrix.models import Notification, SiteConfig
+from app_veltrix.models import Notification, SiteConfig, UnidentifiedFile
 from app_veltrix.services.compliance import compliance_report
 from app_veltrix.services.exposure import usage_by_image
 from app_veltrix.services.grype import read_results, run_grype
@@ -27,6 +27,8 @@ from app_veltrix.services.inventory import load_inventory
 from app_veltrix.services.notifications import notify, site_link
 from app_veltrix.services.reports import morning_email
 from app_veltrix.services.sbom_adjust import adjustments
+from app_veltrix.services.unidentified import mark_reported as mark_unidentified_reported
+from app_veltrix.services.unidentified import sync as sync_unidentified
 from app_veltrix.services.versions import check_status_errors, open_updates
 from app_veltrix.services.versions import mark_reported as mark_updates_reported
 from app_veltrix.services.vulnerabilities import Analysis, analyse, check_errors, mark_reported
@@ -113,6 +115,14 @@ def run_check(
         analysis = analyse(
             records=records, compliance=compliance, errors=errors, kind=kind, save=save, disabled_rules=disabled_rules
         )
+        if save:
+            try:
+                analysis.errors += sync_unidentified(inventory=inventory).errors
+            except Exception as exc:  # the vulnerabilities still go out
+                logger.exception("unidentified files not updated")
+                analysis.errors.append(_("native files not identified: not updated (%(error)r)") % {"error": exc})
+        analysis.unidentified_new = list(UnidentifiedFile.objects.filter(reported_on=None))
+        analysis.unidentified_total = UnidentifiedFile.objects.count()
 
     updates = open_updates() if config.version_alerts else []
     subject, text, html = morning_email(analysis, updates)
@@ -130,6 +140,7 @@ def run_check(
         if notification.sent:
             mark_reported(analysis=analysis)
             mark_updates_reported(updates=[u for u in updates if u.reported_at is None], notification=notification)
+            mark_unidentified_reported(rows=analysis.unidentified_new)
     elif save and send:
         logger.info("nothing to report: no notification")
     return CheckResult(analysis, subject, text, html, notification)

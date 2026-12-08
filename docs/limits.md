@@ -23,8 +23,11 @@ publishing a service.
 - **Not** what can't be entered: a VM without the QEMU guest agent, without the `veltrix` tag, or an appliance with a
   closed system (Home Assistant OS, a firewall distribution). It is listed, marked not inspected, and you can name
   it in the General settings, under "not analysed", so that every report repeats it.
-- **Not** software Syft can't recognise: a binary built from source without package metadata. FFmpeg can be
-  declared with a label; other components can't yet.
+- Native code no package manager recorded (libraries bundled in Python wheels or linked into other libraries,
+  programs built from source) is identified by [sbom-enrich](https://github.com/Hardenlab/sbom-enrich) on the host:
+  from the SBOMs packages ship, ELF package notes, the libraries' names and version strings. It only reads files:
+  nothing from an image is run. What it can't identify is listed on the page *Native files not identified*, with
+  the services using it: no vulnerability data covers those files. A component can also be declared with a label.
 - Images no container uses are not checked: an old image left on disk doesn't count.
 - Key exchange is measured from the host, on the ports containers publish and on SSH: a port the host can't reach
   (a firewall), a service published only through a reverse proxy on another guest, or a non-TLS protocol is listed,

@@ -25,6 +25,8 @@ dependencies = [
     "pyyaml~=6.0.4",
     "qrcode~=8.2",
     "redis~=8.2.0",
+    # Hardenlab's, not on PyPI: the release wheel (tool.uv.sources), the same version as collector/install.sh
+    "sbom-enrich==0.3.0",
 ]
 
 [dependency-groups]
@@ -38,6 +40,10 @@ dev = [
 [tool.uv]
 # Not an installable package: uv only manages the environment.
 package = false
+
+[tool.uv.sources]
+# The wheel's SHA-256 is in uv.lock.
+sbom-enrich = { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.0/sbom_enrich-0.3.0-py3-none-any.whl" }
 
 [tool.bandit]
 # Application code only: tests and migrations are excluded (asserts and generated SQL are expected there).

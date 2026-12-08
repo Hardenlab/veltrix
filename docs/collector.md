@@ -4,7 +4,9 @@ The collector runs on the host, as root, and writes what it measures into a dire
 mounts read-only ([format](inventory-format.md)). It also answers the app's requests on a Unix socket, from a
 closed list (today only `sbom`). The app never gets access to the host, to the hypervisor or to Docker.
 
-It is plain Python (3.11 or later, standard library only) plus [Syft](https://github.com/anchore/syft) for SBOMs.
+It is plain Python (3.11 or later, standard library only) plus [Syft](https://github.com/anchore/syft) for SBOMs and
+[sbom-enrich](https://github.com/Hardenlab/sbom-enrich) (also standard-library Python) for the native code Syft can't
+see.
 
 ## Which provider
 
@@ -36,8 +38,8 @@ sudo ./collector/install.sh --socket-uid 101001   # app in an unprivileged LXC c
 
 It installs, idempotently (run it again to update):
 
-- `/usr/local/lib/veltrix-collector/` (the code and Syft, whose download is checked against a SHA-256 in
-  `install.sh`), `/usr/local/sbin/veltrix-collector`;
+- `/usr/local/lib/veltrix-collector/` (the code, Syft and sbom-enrich's wheel, whose downloads are checked against
+  SHA-256 sums in `install.sh`), `/usr/local/sbin/veltrix-collector`;
 - `/etc/veltrix/collector.toml`, from [collector.toml.example](../collector/collector.toml.example), only if
   missing: it is yours afterwards;
 - `/var/lib/veltrix/inventory` (read by the app) and `/var/lib/veltrix/work` (image archives while Syft reads them,
@@ -112,8 +114,9 @@ Errors of a round are also in `inventory.json` and shown by the app (monitoring 
 
 - The collector exports facts only: never a container's environment or command, nor labels whose name suggests
   a secret.
-- Images are untrusted content. Syft reads the saved image as a throw-away user (systemd `DynamicUser`), without
-  network, with a read-only system, a memory limit (`[sbom] memory_max`) and a time limit.
+- Images are untrusted content. Syft, then sbom-enrich, read the saved image as a throw-away user (systemd
+  `DynamicUser`), without network, with a read-only system, a memory limit (`[sbom] memory_max`) and a time limit.
+  Both only read files: nothing from the image is run.
 - The request socket accepts one connection at a time, from the worker's uid only, and runs only the requests of
   its closed list.
 - VM access for SBOMs: a key that can only run `save <image id>`, only from the host.

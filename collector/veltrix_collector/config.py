@@ -52,6 +52,7 @@ class Config:
     output: Path = Path("/var/lib/veltrix/inventory")
     work: Path = Path("/var/lib/veltrix/work")
     syft: Path = Path("/usr/local/lib/veltrix-collector/syft")
+    sbom_enrich: Path = Path("/usr/local/lib/veltrix-collector/sbom_enrich.whl")
     proxmox: ProxmoxConfig = field(default_factory=ProxmoxConfig)
     sbom: SbomConfig = field(default_factory=SbomConfig)
     key_exchange: KeyExchangeConfig = field(default_factory=KeyExchangeConfig)
@@ -76,12 +77,12 @@ def load(path: Path = DEFAULT_PATH) -> Config:
     sbom = _section(SbomConfig, data.pop("sbom", {}), "sbom")
     key_exchange = _section(KeyExchangeConfig, data.pop("key_exchange", {}), "key_exchange")
     top = dict(data)
-    unknown = set(top) - {"provider", "output", "work", "syft"}
+    unknown = set(top) - {"provider", "output", "work", "syft", "sbom_enrich"}
     if unknown:
         raise ConfigError(f"{path}: unknown keys {', '.join(sorted(unknown))}")
     config = Config(proxmox=proxmox, sbom=sbom, key_exchange=key_exchange)
     config.provider = top.get("provider", config.provider)
-    for key in ("output", "work", "syft"):
+    for key in ("output", "work", "syft", "sbom_enrich"):
         if key in top:
             setattr(config, key, Path(top[key]))
     if config.provider not in PROVIDERS:

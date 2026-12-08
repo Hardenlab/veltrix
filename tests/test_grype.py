@@ -187,3 +187,72 @@ class RunGrypeTests(SimpleTestCase):
         self.assertEqual(seen["artifacts"][1]["cpes"][0]["cpe"], "cpe:2.3:a:nodejs:node.js:22.11.0:*:*:*:*:*:*:*")
         self.assertEqual(json.loads((sboms / f"{HEX}.json").read_text()), raw)  # the collector's file is untouched
         self.assertEqual(list((work / "tmp").iterdir()), [])
+
+
+FAKE_GRYPE_DEB = """#!/usr/bin/env python3
+import json, sys
+args = sys.argv[1:]
+if args[:2] == ["db", "update"]:
+    sys.exit(0)
+out = args[args.index("--file") + 1]
+def match(cve, version):
+    return {"vulnerability": {"id": cve, "severity": "High", "fix": {"state": "not-fixed", "versions": []}},
+            "artifact": {"type": "deb", "name": "libexpat1", "version": version, "upstreams": [{"name": "expat"}]},
+            "relatedVulnerabilities": []}
+json.dump({"distro": {"name": "debian", "version": "13"},
+           "matches": [match("CVE-1", "2.11.0-2"), match("CVE-2", "2.11.0-2")]}, open(out, "w"))
+"""
+
+
+class FixedElsewhereTests(SimpleTestCase):
+    def test_packages_rebuilt_from_a_newer_release_lose_the_fixed_findings(self):
+        from unittest import mock
+
+        root = Path(tempfile.mkdtemp())
+        binary = root / "grype"
+        binary.write_text(FAKE_GRYPE_DEB)
+        binary.chmod(0o755)
+        sboms = root / "sboms"
+        sboms.mkdir()
+        (sboms / f"{HEX}.json").write_text(json.dumps({"artifacts": []}))
+        tracker = {
+            "expat": {
+                "CVE-1": {
+                    "releases": {
+                        "sid": {"status": "resolved", "fixed_version": "2.10.0-1"},
+                        "trixie": {"status": "open", "repositories": {"trixie": "2.7.1-2"}},
+                    }
+                },
+                "CVE-2": {"releases": {"sid": {"status": "open"}}},
+            }
+        }
+        work = root / "work"
+        with (
+            self.settings(GRYPE_BIN=str(binary)),
+            mock.patch("app_veltrix.services.grype.load_tracker", return_value=tracker) as loader,
+        ):
+            errors = run_grype(sbom_dir=sboms, work_dir=work)
+        self.assertEqual(errors, [])
+        loader.assert_called_once()
+        left = json.loads((work / "results" / f"{HEX}.json").read_text())["matches"]
+        self.assertEqual([m["vulnerability"]["id"] for m in left], ["CVE-2"])
+
+    def test_tracker_unreachable_keeps_the_findings(self):
+        from unittest import mock
+
+        root = Path(tempfile.mkdtemp())
+        binary = root / "grype"
+        binary.write_text(FAKE_GRYPE_DEB)
+        binary.chmod(0o755)
+        sboms = root / "sboms"
+        sboms.mkdir()
+        (sboms / f"{HEX}.json").write_text(json.dumps({"artifacts": []}))
+        work = root / "work"
+        with (
+            self.settings(GRYPE_BIN=str(binary)),
+            mock.patch("app_veltrix.services.grype.load_tracker", side_effect=OSError("no network")),
+        ):
+            errors = run_grype(sbom_dir=sboms, work_dir=work)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Debian security tracker", errors[0])
+        self.assertEqual(len(json.loads((work / "results" / f"{HEX}.json").read_text())["matches"]), 2)

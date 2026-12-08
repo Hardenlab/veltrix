@@ -17,7 +17,7 @@
             <svg viewBox="0 0 24 24"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
             <span>{% translate "Dashboard" %}</span>
         </a>
-        <a class="side-link{% if view == 'vulnerabilities' or view == 'vulnerability' %} is-active{% endif %}" href="{% url 'veltrix:vulnerabilities' %}" title="{% translate "Vulnerabilities" %}">
+        <a class="side-link{% if view == 'vulnerabilities' or view == 'vulnerability' or view == 'unidentified' %} is-active{% endif %}" href="{% url 'veltrix:vulnerabilities' %}" title="{% translate "Vulnerabilities" %}">
             <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
             <span>{% translate "Vulnerabilities" %}</span>
         </a>

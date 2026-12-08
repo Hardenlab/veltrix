@@ -10,6 +10,7 @@ app_name = "veltrix"
 urlpatterns = [
     path("vulnerabilities/", views.FindingListView.as_view(), name="vulnerabilities"),
     path("vulnerabilities/<int:pk>/", views.VulnerabilityDetailView.as_view(), name="vulnerability"),
+    path("vulnerabilities/unidentified/", views.UnidentifiedView.as_view(), name="unidentified"),
     path("decisions/", views.DecisionListView.as_view(), name="decisions"),
     path("decisions/new/", views.DecisionCreateView.as_view(), name="decision-create"),
     path("decisions/preview/", views.DecisionPreviewView.as_view(), name="decision-preview"),

@@ -21,6 +21,7 @@ from core.dates import short_date
 
 MAX_ROWS_PER_IMAGE = 25
 MAX_RESOLVED = 40
+MAX_UNIDENTIFIED = 30
 SEVERITIES_FROM = {
     Severity.CRITICAL: gettext_lazy("critical"),
     Severity.HIGH: gettext_lazy("high/critical"),
@@ -231,6 +232,11 @@ def morning_email(analysis: Analysis, updates: list[ImageUpdate] | None = None) 
 # MARK: Plain text
 
 
+def unidentified_text(u) -> str:
+    package = "  " + _("(bundled by %(package)s)") % {"package": u.package} if u.package else ""
+    return f"  {u.image}  {u.path}{package}"
+
+
 def row_text(f: ClassifiedFinding) -> str:
     r = f.record
     package = r.packages[0]
@@ -296,6 +302,19 @@ def render_text(report: MorningReport) -> str:
     lines.append("== " + _("COMPLIANCE WITH THE RULES: %(n)s violations") % {"n": len(a.compliance)})
     lines += [f"  {v}" for v in a.compliance]
     lines += ["  " + _("Attention: %(note)s") % {"note": d} for d in a.disabled_rules] + [""]
+    if a.unidentified_total:
+        lines.append(
+            "== "
+            + _("NATIVE FILES NOT IDENTIFIED: %(n)s, %(new)s new (their vulnerabilities can't be checked)")
+            % {"n": a.unidentified_total, "new": len(a.unidentified_new)}
+        )
+        lines += [unidentified_text(u) for u in a.unidentified_new[:MAX_UNIDENTIFIED]]
+        if len(a.unidentified_new) > MAX_UNIDENTIFIED:
+            lines.append(
+                "  "
+                + _("... and %(n)s more (full list in the web app)") % {"n": len(a.unidentified_new) - MAX_UNIDENTIFIED}
+            )
+        lines.append("")
     if a.errors:
         lines.append("== " + _("ERRORS OF THE CHECK (the results may be incomplete)"))
         lines += [f"  {e}" for e in a.errors] + [""]

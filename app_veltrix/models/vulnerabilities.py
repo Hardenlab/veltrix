@@ -61,3 +61,25 @@ class Finding(models.Model):
     @property
     def record(self) -> FindingRecord:
         return FindingRecord.model_validate(self.context)
+
+
+class UnidentifiedFile(models.Model):
+    """A native file of an image in use that nothing identifies (the collector's coverage/<image id>.json): no
+    vulnerability data covers it, so a vulnerability in it would go unnoticed. One row per image *without its tag*
+    and path, like Vulnerability: updating the image keeps its history. Deleted when no image in use has it."""
+
+    image = models.CharField(max_length=255)
+    path = models.CharField(max_length=1024)
+    #: The Python package that bundles it, when it is a bundled library.
+    package = models.CharField(max_length=255, blank=True)
+    first_seen = models.DateField()
+    last_seen = models.DateField()
+    #: When the morning email listed it as new; None until then.
+    reported_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["image", "path"]
+        constraints = [models.UniqueConstraint(fields=["image", "path"], name="unidentified_unique_image_path")]
+
+    def __str__(self) -> str:
+        return f"{self.image} {self.path}"

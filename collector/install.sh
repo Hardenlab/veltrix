@@ -16,6 +16,9 @@ set -eu
 SYFT_VERSION=1.57.2
 SYFT_SHA256_amd64=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
 SYFT_SHA256_arm64=8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6
+# sbom-enrich (https://github.com/Hardenlab/sbom-enrich): pure Python, one wheel for every architecture
+SBOM_ENRICH_VERSION=0.3.0
+SBOM_ENRICH_SHA256=85bbfa58a4a8ae73eb54d86cfc04f529c9c7b6b6bc9e796f1dea17016fd086d2
 
 LIB=/usr/local/lib/veltrix-collector
 BIN=/usr/local/sbin/veltrix-collector
@@ -96,6 +99,19 @@ if [ ! -x "$LIB/syft" ] || ! "$LIB/syft" version 2>/dev/null | grep -q "^Version
   echo "$sum  $tmp/syft.tar.gz" | sha256sum -c --quiet - || die "Syft archive: checksum mismatch"
   tar -xzf "$tmp/syft.tar.gz" -C "$tmp" syft
   install -m 755 "$tmp/syft" "$LIB/syft"
+fi
+
+# sbom-enrich, pinned and checked: it reads the saved images after Syft (the same sandbox), and runs on this
+# host's Python like the collector.
+wheel="$LIB/sbom_enrich.whl"
+if ! echo "$SBOM_ENRICH_SHA256  $wheel" | sha256sum -c --quiet - 2>/dev/null; then
+  tmp_wheel=$(mktemp)
+  url="https://github.com/Hardenlab/sbom-enrich/releases/download/v$SBOM_ENRICH_VERSION/sbom_enrich-$SBOM_ENRICH_VERSION-py3-none-any.whl"
+  say "downloading sbom-enrich $SBOM_ENRICH_VERSION"
+  curl -fsSL --proto '=https' -o "$tmp_wheel" "$url"
+  echo "$SBOM_ENRICH_SHA256  $tmp_wheel" | sha256sum -c --quiet - || { rm -f "$tmp_wheel"; die "sbom-enrich wheel: checksum mismatch"; }
+  install -m 644 "$tmp_wheel" "$wheel"
+  rm -f "$tmp_wheel"
 fi
 
 # The collector itself.

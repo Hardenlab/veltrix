@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:veltrix:schema:sboms-v1",
   "title": "veltrix SBOM index, version 1",
-  "description": "sboms/index.json: the SBOMs the collector made of the images in use, one syft-json file per image (sboms/<image id hex>.json), raw as Syft wrote them. The app adjusts them (distribution override, extra components from labels) before Grype, from its own configuration. See docs/inventory-format.md.",
+  "description": "sboms/index.json: the SBOMs the collector made of the images in use, one syft-json file per image (sboms/<image id hex>.json): Syft's, plus the native code sbom-enrich identified when it is installed; then coverage/<image id hex>.json lists the native files nothing identifies (schema coverage-v1). The app adjusts them (distribution override, extra components from labels) before Grype, from its own configuration. See docs/inventory-format.md.",
   "type": "object",
   "required": ["format", "version", "generated_at", "syft_version", "images", "errors"],
   "additionalProperties": false,
@@ -11,6 +11,7 @@
     "version": {"const": 1},
     "generated_at": {"type": "string", "format": "date-time", "description": "End of the last SBOM round."},
     "syft_version": {"type": ["string", "null"]},
+    "sbom_enrich_version": {"type": ["string", "null"], "description": "Installed sbom-enrich, null without it."},
     "created": {"type": "array", "items": {"type": "string"}, "description": "SBOMs made in the last round (human-readable)."},
     "errors": {"type": "array", "items": {"type": "string"}},
     "images": {
@@ -26,7 +27,9 @@
           "guests": {"type": "array", "items": {"type": "string"}, "description": "Guest ids running it."},
           "packages": {"type": "integer", "minimum": 0},
           "created_at": {"type": "string", "format": "date-time"},
-          "syft_version": {"type": ["string", "null"]}
+          "syft_version": {"type": ["string", "null"]},
+          "sbom_enrich_version": {"type": ["string", "null"], "description": "Null: Syft's SBOM alone."},
+          "unidentified": {"type": ["integer", "null"], "minimum": 0, "description": "Native files nothing identifies (coverage/<hex>.json); null without sbom-enrich."}
         }
       }
     }

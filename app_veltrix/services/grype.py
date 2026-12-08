@@ -5,7 +5,10 @@ Layout of settings.GRYPE_DIR (a volume of the worker):
     results/   one `<image id>.json` per SBOM plus `errors.json`; replaced only when a run is complete
     tmp/       Grype's temporary files and the run in progress
 
-The SBOMs are adjusted from the configured labels before Grype (services.sbom_adjust), on a copy.
+The SBOMs are adjusted from the configured labels before Grype (services.sbom_adjust), on a copy, and the
+components the host's sbom-enrich added get their NVD names from Grype's database. After Grype, findings on Debian
+packages rebuilt from a newer Debian release that already include the fix are left out (Debian's security tracker,
+cached in debian/): the scanner checks them against the older release's data.
 
 Reported (SiteConfig): by default every KEV (actively exploited, CISA list) at any severity, plus the
 high/critical vulnerabilities whose package already has a fix.
@@ -22,6 +25,8 @@ from pathlib import Path
 
 from django.conf import settings
 from django.utils.translation import gettext as _
+from sbom_enrich.debian import fixed_elsewhere, load_tracker
+from sbom_enrich.enrich import resolve_cpes
 
 from app_veltrix.enums import Severity
 from app_veltrix.models import SiteConfig
@@ -72,24 +77,35 @@ def run_grype(
 
     new_dir = Path(tempfile.mkdtemp(dir=tmp_dir, prefix="results-"))
     sboms = sorted(p for p in sbom_dir.glob("*.json") if p.stem not in SBOM_METADATA)
+    grype_db = db_dir / "6" / "vulnerability.db"
+    tracker: dict | None = None
     for sbom in sboms:
         out = new_dir / sbom.name
-        source = sbom
+        source = tmp_dir / f"adjusted-{sbom.name}"
+        try:
+            data = json.loads(sbom.read_text())
+        except (OSError, ValueError) as exc:
+            errors.append(_("SBOM %(id)s unreadable: %(error)s") % {"id": sbom.stem[:12], "error": exc})
+            continue
         if adjustment := adjust.get(sbom.stem):
             try:
-                source = tmp_dir / f"adjusted-{sbom.name}"
-                source.write_text(json.dumps(apply(json.loads(sbom.read_text()), adjustment)))
-            except (OSError, ValueError) as exc:
+                data = apply(data, adjustment)
+            except ValueError as exc:
                 errors.append(
                     _("SBOM %(id)s not adjusted from the labels: %(error)s") % {"id": sbom.stem[:12], "error": exc}
                 )
-                source = sbom
+        if grype_db.is_file():
+            resolve_cpes(data, str(grype_db))
+        source.write_text(json.dumps(data))
         result = _grype([f"sbom:{source}", "-o", "json", "--file", str(out), "-q"], env=env, timeout=1800)
-        if source != sbom:
-            source.unlink(missing_ok=True)
+        source.unlink(missing_ok=True)
         if result.returncode != 0:
             errors.append(_("grype on %(id)s: %(error)s") % {"id": sbom.stem[:12], "error": result.stderr[-300:]})
             out.unlink(missing_ok=True)
+            continue
+        tracker, error = _drop_fixed_elsewhere(out, tracker, work_dir / "debian")
+        if error:
+            errors.append(error)
     if not sboms:
         errors.append(_("no SBOM in %(dir)s") % {"dir": sbom_dir})
     (new_dir / ERRORS_FILE).write_text(json.dumps(errors, ensure_ascii=False))
@@ -101,6 +117,28 @@ def run_grype(
     shutil.rmtree(old_dir, ignore_errors=True)
     logger.info("grype checked %d SBOMs, %d errors", len(sboms), len(errors))
     return errors
+
+
+def _drop_fixed_elsewhere(result: Path, tracker: dict | None, cache: Path) -> tuple[dict | None, str | None]:
+    """Removes from a Grype result the findings Debian's tracker shows fixed at the installed version (packages rebuilt
+    from a newer Debian release). Loads the tracker the first time it is needed; returns it and an error, if any."""
+    grype = json.loads(result.read_text())
+    if not any(m["artifact"].get("type") == "deb" for m in grype.get("matches", [])):
+        return tracker, None
+    if tracker is None:
+        try:
+            cache.mkdir(parents=True, exist_ok=True)
+            tracker = load_tracker(str(cache))
+        except Exception as exc:  # network, a changed format: the findings stay, the error is reported
+            return {}, _("Debian security tracker not read: %(error)s") % {"error": str(exc)[:200]}
+    fixed = {(f["vulnerability"], f["package"], f["version"]) for f in fixed_elsewhere(grype, tracker)}
+    if fixed:
+        grype["matches"] = [
+            m for m in grype["matches"]
+            if (m["vulnerability"]["id"], m["artifact"]["name"], m["artifact"]["version"]) not in fixed
+        ]  # fmt: skip
+        result.write_text(json.dumps(grype))
+    return tracker, None
 
 
 # MARK: Reading

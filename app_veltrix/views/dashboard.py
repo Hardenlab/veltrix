@@ -4,7 +4,7 @@ from django.db.models import Count
 from django.views.generic import TemplateView
 
 from app_veltrix.enums import OPEN_STATUSES, FindingStatus
-from app_veltrix.models import MonitorEvent, Notification
+from app_veltrix.models import MonitorEvent, Notification, UnidentifiedFile
 from app_veltrix.services.decisions import latest_scan
 from app_veltrix.services.setup import setup_steps
 from core.mixins import VerifiedLoginRequiredMixin
@@ -37,5 +37,6 @@ class DashboardView(VerifiedLoginRequiredMixin, TemplateView):
             events=MonitorEvent.objects.all()[:EVENT_ROWS],
             last_notification=Notification.objects.first(),
             setup=setup_steps(),
+            unidentified_total=UnidentifiedFile.objects.count(),
         )
         return context

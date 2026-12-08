@@ -58,6 +58,9 @@ class Analysis:
     disabled_rules: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     saved: bool = True
+    #: Native files nothing identifies (services.unidentified): those not yet in an email, and how many in all.
+    unidentified_new: list = field(default_factory=list)
+    unidentified_total: int = 0
 
     @property
     def baseline(self) -> bool:
@@ -88,7 +91,9 @@ class Analysis:
     def should_send(self) -> bool:
         """An email only when there is something to act on."""
         open_findings = any(f.status in OPEN_STATUSES for f in self.findings)
-        return bool(self.baseline or open_findings or self.expired or self.compliance or self.errors)
+        return bool(
+            self.baseline or open_findings or self.expired or self.compliance or self.errors or self.unidentified_new
+        )
 
 
 @transaction.atomic

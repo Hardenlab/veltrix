@@ -202,6 +202,10 @@ class SbomEntry(Strict):
     packages: int = 0
     created_at: datetime
     syft_version: str | None = None
+    #: None: Syft's SBOM alone (sbom-enrich not installed on the host, or it failed on this image).
+    sbom_enrich_version: str | None = None
+    #: Native files nothing identifies (coverage/<image id>.json); None without sbom-enrich.
+    unidentified: int | None = None
 
     @field_validator("image")
     @classmethod
@@ -216,9 +220,26 @@ class SbomIndex(Strict):
     version: Literal[1]
     generated_at: datetime
     syft_version: str | None = None
+    sbom_enrich_version: str | None = None
     created: list[str] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
     images: dict[str, SbomEntry] = Field(default_factory=dict)
+
+
+class UnidentifiedEntry(Strict):
+    path: str
+    #: The Python package that bundles it, when it is a bundled library.
+    package: str | None = None
+
+
+class CoverageDocument(Strict):
+    """coverage/<image id>.json (schema/coverage-v1.json): the native files of an image nothing identifies."""
+
+    format: Literal["veltrix-coverage"]
+    version: Literal[1]
+    image: str
+    native_files: int = 0
+    unidentified: list[UnidentifiedEntry] = Field(default_factory=list)
 
 
 class Inventory(BaseModel):

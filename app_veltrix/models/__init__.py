@@ -18,7 +18,7 @@ from app_veltrix.models.monitoring import MonitorEvent, MonitorState
 from app_veltrix.models.notifications import Delivery, Notification, NotificationTarget
 from app_veltrix.models.scans import Scan
 from app_veltrix.models.versions import ImageUpdate, VersionCheck
-from app_veltrix.models.vulnerabilities import Finding, Vulnerability
+from app_veltrix.models.vulnerabilities import Finding, UnidentifiedFile, Vulnerability
 
 __all__ = [
     "ComplianceException",
@@ -38,6 +38,7 @@ __all__ = [
     "Scan",
     "ScheduleState",
     "SiteConfig",
+    "UnidentifiedFile",
     "VersionCheck",
     "Vulnerability",
 ]

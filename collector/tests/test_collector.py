@@ -310,6 +310,67 @@ class SbomTests(unittest.TestCase):
         self.assertEqual(data["images"], {})
         self.assertEqual(len(data["errors"]), 2)
 
+    def test_sbom_enrich_adds_components_and_coverage(self):
+        wheel = self.config.work.parent / "sbom_enrich.whl"
+        wheel.write_bytes(b"PK")
+        self.config.sbom_enrich = wheel
+        enrich_runs = []
+        version = ["0.3.0"]
+
+        def runner(cmd, timeout=60, stdout=None):
+            if "--version" in cmd:
+                return version[0] + "\n"
+            if "enrich" in cmd:
+                enrich_runs.append(cmd)
+                syft_json = Path(cmd[cmd.index("enrich") + 1])
+                self.assertEqual(json.loads(syft_json.read_text())["distro"], {"id": "debian"})
+                sbom = {"artifacts": [{"name": "openssl"}, {"name": "zlib"}, {"name": "curl", "version": "8.11.0"}]}
+                coverage = {"summary": {"distro": 10, "unknown": 1}, "files": [
+                    {"path": "/usr/bin/ls", "status": "distro"},
+                    {"path": "/opt/x/libmystery.so", "status": "unknown"},
+                    {"path": "/p/numpy.libs/libquadmath.so", "status": "unknown", "owner": "numpy", "vendored": True},
+                ]}
+                return json.dumps({"sbom": sbom, "coverage": coverage})
+            return self.syft(cmd, timeout)
+
+        collect(self.provider, self.config.output)
+        data = make_sboms(self.config, self.provider, runner)
+        check_schema(self, data, "sboms-v1.json")
+        entry = data["images"]["a" * 64]
+        self.assertEqual((entry["packages"], entry["unidentified"], entry["sbom_enrich_version"]), (3, 2, "0.3.0"))
+        for flag in ("DynamicUser=yes", "PrivateNetwork=yes", "NoNewPrivileges=yes"):
+            self.assertIn(flag, enrich_runs[0])
+        self.assertTrue(any(f"docker-archive:{self.config.work / ('a' * 64)}.tar" in run for run in enrich_runs))
+        coverage = json.loads((self.config.output / "coverage" / f"{'a' * 64}.json").read_text())
+        check_schema(self, coverage, "coverage-v1.json")
+        self.assertEqual(coverage["unidentified"], [
+            {"path": "/opt/x/libmystery.so"}, {"path": "/p/numpy.libs/libquadmath.so", "package": "numpy"}])
+        self.assertEqual(list(self.config.work.iterdir()), [])  # archive and Syft's output deleted
+
+        make_sboms(self.config, self.provider, runner)
+        self.assertEqual(len(enrich_runs), 2)  # same images, same sbom-enrich: nothing redone
+        version[0] = "0.4.0"
+        make_sboms(self.config, self.provider, runner)
+        self.assertEqual(len(enrich_runs), 4)  # a new sbom-enrich: made again
+
+    def test_sbom_enrich_failure_keeps_syft_sbom(self):
+        wheel = self.config.work.parent / "sbom_enrich.whl"
+        wheel.write_bytes(b"PK")
+        self.config.sbom_enrich = wheel
+
+        def runner(cmd, timeout=60, stdout=None):
+            if "--version" in cmd:
+                return "0.3.0"
+            if "enrich" in cmd:
+                raise CommandError("out of memory")
+            return self.syft(cmd, timeout)
+
+        collect(self.provider, self.config.output)
+        data = make_sboms(self.config, self.provider, runner)
+        self.assertEqual(data["images"]["a" * 64]["unidentified"], None)
+        self.assertEqual(data["images"]["a" * 64]["packages"], 2)
+        self.assertTrue(any("sbom-enrich" in e for e in data["errors"]))
+
     def test_images_in_use_skips_missing(self):
         inventory = {
             "guests": [{"id": "ct1", "containers": [{"image": "x:1", "image_id": IMAGE_A, "image_missing": True}]}]

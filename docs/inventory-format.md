@@ -16,7 +16,9 @@ The collector writes into one directory, mounted read-only into the app's worker
   inventory.json          guests and containers                        (schema/inventory-v1.json)
   sboms/
     index.json            the SBOMs of the images in use               (schema/sboms-v1.json)
-    <image id hex>.json   one SBOM per image, syft-json, as Syft wrote it
+    <image id hex>.json   one SBOM per image, syft-json
+  coverage/
+    <image id hex>.json   the image's native files nothing identifies  (schema/coverage-v1.json)
 ```
 
 Every file is replaced atomically (written to a temporary file in the same directory, then renamed): a reader
@@ -60,12 +62,21 @@ the meaning of the others doesn't change the version; the app ignores fields it 
 ## sboms/index.json
 
 One entry per image in use, keyed by image id: image reference, the guests running it, number of packages, when
-the SBOM was made and with which Syft version. Images no longer used lose their SBOM in the next round. The SBOM
-of an image is made once: the image id is its content.
+the SBOM was made and with which Syft and sbom-enrich versions, how many native files nothing identifies. Images no
+longer used lose their SBOM in the next round. The SBOM of an image is made once (the image id is its content), and
+again when a new sbom-enrich is installed.
 
-The SBOMs are Syft's own output, unchanged. Adjustments decided by configuration happen in the app, on a copy,
-just before Grype: the real distribution named by a label when the image's `/etc/os-release` is wrong, components
-Syft can't see (e.g. FFmpeg built from git) named by a label.
+An SBOM is Syft's output plus what [sbom-enrich](https://github.com/Hardenlab/sbom-enrich) identified in the image's
+native files (libraries bundled in Python wheels or linked into other libraries, programs built from source); without
+sbom-enrich (`sbom_enrich_version` null) it is Syft's alone, and the image has no coverage file. Adjustments decided
+by configuration happen in the app, on a copy, just before Grype: the real distribution named by a label when the
+image's `/etc/os-release` is wrong, components nothing recognises named by a label.
+
+## coverage/<image id hex>.json
+
+The native (ELF) files of the image that no package record covers and that sbom-enrich couldn't identify: `path`,
+and `package` when a Python package bundles the file. No vulnerability data covers them; the app lists them with
+the services that use the image.
 
 ## Requests to the host
 
