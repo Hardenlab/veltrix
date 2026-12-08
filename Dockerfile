@@ -45,13 +45,20 @@ ARG APT_REFRESH=
 RUN echo "system packages refreshed on ${APT_REFRESH:-build}" \
  && apt-get update \
  && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends libpq5 \
  && rm -rf /var/lib/apt/lists/* \
  && rm -rf /usr/local/lib/python3.14/site-packages/pip /usr/local/lib/python3.14/site-packages/pip-*.dist-info \
       /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.14
 
 # ── 3. Python dependencies in a venv, copied into the final image ───────────────────────────────────────
 # Exactly the versions and hashes of uv.lock, without the dev group: --frozen fails if the lock doesn't match.
+# psycopg's C module is compiled here against Debian's libpq (libpq5 above), instead of psycopg-binary's wheel,
+# which bundles its own libpq, OpenSSL, Kerberos and LDAP libraries that no vulnerability data covers: Debian's
+# packages are updated by Debian and checked against its advisories.
 FROM python-base AS deps
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc libc6-dev libpq-dev \
+ && rm -rf /var/lib/apt/lists/*
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON_DOWNLOADS=never \

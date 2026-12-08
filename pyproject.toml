@@ -20,13 +20,13 @@ dependencies = [
     "django-otp~=1.7.5",
     "django-tables2~=3.0.1",
     "gunicorn~=27.0.1",
-    "psycopg[binary]~=3.3.9",
+    "psycopg[c]~=3.3.9",
     "pydantic~=2.14.4",
     "pyyaml~=6.0.4",
     "qrcode~=8.2",
     "redis~=8.2.0",
     # Hardenlab's, not on PyPI: the release wheel (tool.uv.sources), the same version as collector/install.sh
-    "sbom-enrich==0.3.1",
+    "sbom-enrich==0.4.0",
 ]
 
 [dependency-groups]
@@ -43,7 +43,7 @@ package = false
 
 [tool.uv.sources]
 # The wheel's SHA-256 is in uv.lock.
-sbom-enrich = { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.3.1/sbom_enrich-0.3.1-py3-none-any.whl" }
+sbom-enrich = { url = "https://github.com/Hardenlab/sbom-enrich/releases/download/v0.4.0/sbom_enrich-0.4.0-py3-none-any.whl" }
 
 [tool.bandit]
 # Application code only: tests and migrations are excluded (asserts and generated SQL are expected there).
