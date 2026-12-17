@@ -13,11 +13,29 @@ ARG PYTHON_IMAGE=python:3.14-slim-trixie
 ARG NODE_IMAGE=node:24-trixie-slim
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.12.13
 ARG SYFT_IMAGE=anchore/syft:v1.57.2
-ARG GRYPE_IMAGE=anchore/grype:v0.122.1
+ARG GO_IMAGE=golang:1.27-alpine
+# Grype is built here from the release source with a current Go and current golang.org/x modules: the official
+# image is rebuilt only with Grype's releases, so between them it keeps the Go standard library and the modules of
+# its build, with their vulnerabilities (Grype runs in the worker). GRYPE_COMMIT is the commit the tag points to.
+ARG GRYPE_VERSION=0.122.1
+ARG GRYPE_COMMIT=8f3ddeddc4a4ed6314248aaf0a7c510f98db8882
 
 FROM ${UV_IMAGE} AS uv
 FROM ${SYFT_IMAGE} AS syft
-FROM ${GRYPE_IMAGE} AS grype
+
+FROM ${GO_IMAGE} AS grype
+ARG GRYPE_VERSION
+ARG GRYPE_COMMIT
+RUN apk add --no-cache git \
+ && git clone --quiet --branch "v${GRYPE_VERSION}" --depth 1 https://github.com/anchore/grype /src \
+ && [ "$(git -C /src rev-parse HEAD)" = "${GRYPE_COMMIT}" ] \
+ || { echo "tag v${GRYPE_VERSION} is not commit ${GRYPE_COMMIT}" >&2; exit 1; }
+WORKDIR /src
+RUN go get golang.org/x/net@latest golang.org/x/crypto@latest && go mod tidy \
+ && CGO_ENABLED=0 go build -trimpath \
+      -ldflags "-s -w -X main.version=${GRYPE_VERSION} -X main.gitCommit=${GRYPE_COMMIT}" -o /grype ./cmd/grype \
+ && /grype version | grep -qE "^Version: +${GRYPE_VERSION}$" \
+ || { echo "the build is not Grype ${GRYPE_VERSION}" >&2; exit 1; }
 
 # ── 1. Frontend libraries: audit and dist files (throwaway stage) ───────────────────────────────────────
 FROM ${NODE_IMAGE} AS assets
