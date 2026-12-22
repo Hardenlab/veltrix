@@ -21,7 +21,7 @@ x-app: &app
 services:
   db:
     # Hardened image (github.com/Hardenlab/hardened-images): official + apk upgrade, without gosu, uid 70.
-    image: ghcr.io/hardenlab/postgres:19.0-20261219@sha256:a861d88b6a523da507c0b4948f3ab741e1ee78d2c51ff6d422d15255b78a308c
+    image: ghcr.io/hardenlab/postgres:19.0-20261222@sha256:a83bc9f14d2b49c193a597a34612256fb71a5a3cf8fb8b059a08e334a767571a
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -42,7 +42,7 @@ services:
 
   redis:
     # Hardened image (github.com/Hardenlab/hardened-images): official + apk upgrade, uid 999.
-    image: ghcr.io/hardenlab/redis:8.12-20261219@sha256:6be115aa7dff002a0f1a7d2163def2c00a320765d5671002b1086212c853c07c
+    image: ghcr.io/hardenlab/redis:8.12-20261222@sha256:7534a4662d7a446fa3bdbb0adbd3cf9cd405b9307ad06901892c70b512b2f4a6
     restart: unless-stopped
     # Broker and results only: nothing worth persisting.
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -111,7 +111,7 @@ services:
   caddy:
     # Hardened image (github.com/Hardenlab/hardened-images): compiled from source, uid 1000; it may bind 80 and 443
     # thanks to the sysctl below (only inside this container's network namespace).
-    image: ghcr.io/hardenlab/caddy:2.11.9-20261219@sha256:57810385af818d4e55c37f7e7911d7344a13f1970fdc273a61b76afac99e6975
+    image: ghcr.io/hardenlab/caddy:2.11.9-20261222@sha256:d4ea58b6e6680f987e61af622aaa045cc3475ff8f540039b9c3ce261fbebdbd6
     restart: unless-stopped
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 80
